@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './styles/print-clean.css';
 import './i18n';
 
 // Ignore Vite HMR websocket errors

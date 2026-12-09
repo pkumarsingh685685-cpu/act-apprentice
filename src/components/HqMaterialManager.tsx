@@ -43,6 +43,7 @@ import { toast } from "sonner";
 import { useStore } from "../store/useStore";
 import { motion, AnimatePresence } from "motion/react";
 import { DarProcedureHub } from "./DarProcedureHub";
+import { triggerPrint } from "../utils/printHelper";
 
 export interface ProcedureOption {
   id: string;
@@ -2955,7 +2956,13 @@ export default function HqMaterialManager() {
   };
 
   const handlePrint = () => {
-    window.print();
+    const docTitle = activeSubTab === "dar_index_form" 
+      ? `DAR_Index_${(caseNameInput || "Case").replace(/[^a-zA-Z0-9_-]/g, '_')}`
+      : `DAR_Checklist_${(caseNameInput || "Case").replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+    triggerPrint({
+      contentRef: printAreaRef,
+      documentTitle: docTitle,
+    });
   };
 
   const handleUpdatePart1Val = (id: string, value: string) => {
@@ -5434,127 +5441,86 @@ export default function HqMaterialManager() {
             </div>
 
             {/* PRINT MASTER PRESENTATION DOCKET (Strict Physical replication) */}
-            <div id="print-area" ref={printAreaRef} style={{ fontFamily: "'Cambria', Georgia, serif" }} className="hidden print:block w-full text-black bg-white p-6 space-y-6 select-all leading-normal text-xs">
+            <div id="print-area" ref={printAreaRef} style={{ fontFamily: "'Cambria', Georgia, serif" }} className="hidden print:block w-full text-black bg-white select-all leading-normal text-xs">
               <style dangerouslySetInnerHTML={{ __html: `
                 @media print {
-                  body, #print-area, #print-area *, .print-page, td, th, p, span, div, h1, h2, h3, h4, h5 {
-                    font-family: 'Cambria', Georgia, serif !important;
-                    font-serif: 'Cambria', Georgia, serif !important;
+                  @page {
+                    size: A4 portrait !important;
+                    margin: 10mm 12mm 10mm 12mm !important;
                   }
-                  body {
+                  html, body, #print-container, #print-area {
                     background-color: white !important;
+                    background-image: none !important;
                     color: black !important;
+                    font-family: 'Cambria', Georgia, serif !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    border: none !important;
+                    box-shadow: none !important;
                     -webkit-print-color-adjust: exact !important;
                     print-color-adjust: exact !important;
                   }
-                  @page {
-                    size: A4;
-                    margin: 0.75in !important;
-                  }
-                  #print-area {
-                    padding: 0 !important;
-                    margin: 0 !important;
-                    background: white !important;
-                    display: block !important;
-                  }
-                  .print-page {
+                  .print-page-part1 {
                     page-break-after: always !important;
-                    page-break-inside: avoid !important;
                     break-after: page !important;
                     box-sizing: border-box !important;
                     display: block !important;
                     width: 100% !important;
                   }
-                  .print-page:last-child {
-                    page-break-after: avoid !important;
-                    break-after: auto !important;
-                  }
-                  table {
+                  .print-continuous-table {
                     width: 100% !important;
                     border-collapse: collapse !important;
-                    margin-bottom: 6px !important;
+                    page-break-inside: auto !important;
+                    margin-top: 3mm !important;
                   }
-                  th {
-                    font-size: 11.5pt !important;
-                    padding: 3px 5px !important;
-                    font-weight: 800 !important;
+                  .print-continuous-table thead {
+                    display: table-header-group !important;
                   }
-                  td {
-                    font-size: 11pt !important;
-                    padding: 2.5px 5px !important;
-                    line-height: 1.15 !important;
-                  }
-                  h2, h3, h4, h5 {
+                  .print-continuous-table tr {
                     page-break-inside: avoid !important;
+                    break-inside: avoid !important;
+                  }
+                  .print-continuous-table th, .print-continuous-table td {
+                    border: 1px solid black !important;
+                    padding: 1.4mm 2.2mm !important;
+                    font-size: 8.5pt !important;
+                    line-height: 1.18 !important;
+                    color: black !important;
+                  }
+                  .print-signature-section {
+                    page-break-inside: avoid !important;
+                    break-inside: avoid !important;
+                    margin-top: 5mm !important;
+                    width: 100% !important;
                   }
                 }
               ` }} />
 
               {activeSubTab === "dar_index_form" ? (
-                /* PAGE 1: DAR Case Index (Single Page A4 replication) */
-                <div className="print-page space-y-4" style={{ pageBreakAfter: "avoid", breakAfter: "auto" }}>
-                  {/* Narrow print stylesheet specifically for the Index to fit exactly on 1 page */}
-                  <style dangerouslySetInnerHTML={{ __html: `
-                    @media print {
-                      @page {
-                        size: A4 portrait !important;
-                        margin: 0.75in !important;
-                      }
-                      body, #print-area {
-                        background: white !important;
-                        color: black !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                      }
-                      .print-table {
-                        width: 100% !important;
-                        border-collapse: collapse !important;
-                        margin-top: 5mm !important;
-                        margin-bottom: 0 !important;
-                      }
-                      .print-table th, .print-table td {
-                        border: 1px solid black !important;
-                        padding: 1.2mm 2.5mm !important;
-                        font-size: 9pt !important;
-                        line-height: 1.15 !important;
-                      }
-                      .print-header h2 {
-                        font-size: 14pt !important;
-                        font-weight: bold !important;
-                      }
-                      .print-header h3 {
-                        font-size: 11pt !important;
-                        font-weight: bold !important;
-                      }
-                      .print-header h4 {
-                        font-size: 12pt !important;
-                        font-weight: bold !important;
-                      }
-                    }
-                  ` }} />
-                  
-                  <div className="text-center border-b-[2px] border-black pb-1 print-header">
-                    <h2 className="text-sm font-bold uppercase tracking-wide">NORTHEAST FRONTIER RAILWAY</h2>
+                /* DAR Case Index (Single Clean Page A4 replication) */
+                <div className="w-full text-black bg-white space-y-3" style={{ pageBreakAfter: "avoid", breakAfter: "auto" }}>
+                  <div className="text-center border-b-[2px] border-black pb-1.5">
+                    <h2 className="text-base font-bold uppercase tracking-wide">NORTHEAST FRONTIER RAILWAY</h2>
                     <h3 className="text-xs font-bold uppercase mt-0.5">Katihar Division (Personnel Branch)</h3>
-                    <h4 className="text-xs font-extrabold uppercase mt-1 bg-gray-150 py-1 border border-black text-center tracking-wider">
+                    <h4 className="text-xs font-extrabold uppercase mt-1.5 bg-gray-100 py-1 border border-black text-center tracking-wider">
                       INDEX OF DAR CASE
                     </h4>
                   </div>
 
-                  <table className="print-table w-full border-collapse border border-black">
+                  <table className="print-continuous-table w-full border-collapse border border-black">
                     <thead>
                       <tr className="bg-gray-100 border-b border-black text-center font-bold">
-                        <th className="p-1 border border-black w-10 text-center font-extrabold text-[9.5pt]" style={{ border: '1px solid black' }}>S.No</th>
-                        <th className="p-1 border border-black text-left font-extrabold text-[9.5pt]" style={{ border: '1px solid black' }}>Particulars of Items / Case Record Details (विवरण)</th>
-                        <th className="p-1 border border-black text-center w-2/5 font-extrabold text-[9.5pt]" style={{ border: '1px solid black' }}>Reference Marks / Folios registered</th>
+                        <th className="p-1 border border-black w-10 text-center font-extrabold text-[9pt]" style={{ border: '1px solid black' }}>S.No</th>
+                        <th className="p-1 border border-black text-left font-extrabold text-[9pt]" style={{ border: '1px solid black' }}>Particulars of Items / Case Record Details (विवरण)</th>
+                        <th className="p-1 border border-black text-center w-2/5 font-extrabold text-[9pt]" style={{ border: '1px solid black' }}>Reference Marks / Folios registered</th>
                       </tr>
                     </thead>
                     <tbody>
                       {darIndexFields.map((f) => (
                         <tr key={f.id} className="border-b border-black">
                           <td className="p-1 border border-black text-center font-bold font-mono text-[8.5pt]" style={{ border: '1px solid black' }}>{f.id}</td>
-                          <td className="p-1 border border-black font-semibold text-gray-800 text-[8.5pt]" style={{ border: '1px solid black' }}>{f.label}</td>
-                          <td className="p-1 border border-black font-bold text-center uppercase text-[8.5pt]" style={{ border: '1px solid black', backgroundColor: 'transparent' }}>
+                          <td className="p-1 border border-black font-semibold text-black text-[8.5pt]" style={{ border: '1px solid black' }}>{f.label}</td>
+                          <td className="p-1 border border-black font-bold text-center uppercase text-[8.5pt]" style={{ border: '1px solid black' }}>
                             {f.value || "..................................................."}
                           </td>
                         </tr>
@@ -5565,35 +5531,37 @@ export default function HqMaterialManager() {
               ) : (
                 <>
                   {/* PAGE 1: Header, Title and PART-I Table */}
-                  <div className="print-page space-y-4">
+                  <div className="print-page-part1 space-y-4">
                     <div className="text-center border-b-[2.5px] border-black pb-2">
                       <h2 className="text-lg font-bold uppercase tracking-wide">NORTHEAST FRONTIER RAILWAY</h2>
                       <h3 className="text-sm font-bold uppercase mt-0.5">Katihar Division (Personnel Branch)</h3>
-                      <h4 className="text-[13px] font-extrabold uppercase mt-2.5 bg-gray-100 py-1 border border-black text-center">
+                      <h4 className="text-[13px] font-extrabold uppercase mt-2.5 bg-gray-100 py-1.5 border border-black text-center">
                         CHECK LIST FOR HANDING OVER THE D&AR CASES TO HQ/MLG IN RESPECT OF NON-GAZETTED
                       </h4>
                     </div>
 
                     <div className="space-y-2">
-                      <h5 className="font-extrabold text-xs uppercase tracking-wider bg-gray-200 px-2 py-0.5 border border-black">
+                      <h5 className="font-extrabold text-xs uppercase tracking-wider bg-gray-200 px-2.5 py-1 border border-black">
                         PART-I:: SERVICE AND RELATED PARTICULARS
                       </h5>
-                      <table className="w-full border-collapse text-[11px] border border-black">
+                      <table className="w-full border-collapse text-[10.5pt] border border-black">
                         <thead>
-                          <tr className="bg-gray-150 border-b border-black text-center font-bold">
-                            <th className="p-1.5 border-r border-black w-10 text-center">S.No</th>
-                            <th className="p-1.5 border-r border-black text-left">Property Details / Requested Parameters</th>
-                            <th className="p-1 text-left w-1/2">Service Record Field Value</th>
+                          <tr className="bg-gray-100 border-b border-black text-center font-bold">
+                            <th className="p-1.5 border border-black w-12 text-center" style={{ border: '1px solid black' }}>S.No</th>
+                            <th className="p-1.5 border border-black text-left" style={{ border: '1px solid black' }}>Property Details / Requested Parameters</th>
+                            <th className="p-1.5 border border-black text-left w-1/2" style={{ border: '1px solid black' }}>Service Record Field Value</th>
                           </tr>
                         </thead>
                         <tbody>
                           {part1.map((field, idx) => (
                             <tr key={field.id} className="border-b border-black">
-                              <td className="p-1.5 border-r border-black text-center font-bold font-mono">{idx + 1}</td>
-                              <td className={`p-1.5 border-r border-black font-semibold ${field.isSubField ? "pl-5 italic text-slate-800" : ""}`}>
+                              <td className="p-1.5 border border-black text-center font-bold font-mono" style={{ border: '1px solid black' }}>{idx + 1}</td>
+                              <td className={`p-1.5 border border-black font-semibold text-black ${field.isSubField ? "pl-5 italic" : ""}`} style={{ border: '1px solid black' }}>
                                 {cleanLabelForPrint(field.label)}
                               </td>
-                              <td className="p-1.5 font-bold uppercase text-slate-900">{field.value || "........................................................"}</td>
+                              <td className="p-1.5 border border-black font-bold uppercase text-black" style={{ border: '1px solid black' }}>
+                                {field.value || "........................................................"}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -5601,109 +5569,57 @@ export default function HqMaterialManager() {
                     </div>
                   </div>
 
-                  {/* PAGE 2: PART-II (Items 1 to 18) */}
-                  <div className="print-page space-y-4">
-                    <div className="space-y-2">
-                      <h5 className="font-extrabold text-xs uppercase tracking-wider bg-gray-200 px-2 py-0.5 border border-black">
-                        PART-II DETAILS OF THE CASE RECORDS (ITEMS 1 - 18)
+                  {/* PART-II: COMPLETE DETAILS OF CASE RECORDS (Continuous table with repeated headers, no cutoffs) */}
+                  <div className="space-y-3 pt-2">
+                    <div className="space-y-1">
+                      <h5 className="font-extrabold text-xs uppercase tracking-wider bg-gray-200 px-2.5 py-1 border border-black">
+                        PART-II DETAILS OF THE CASE RECORDS (ITEMS 1 - 30)
                       </h5>
                       <p className="text-[10px] italic text-gray-700 leading-tight">
                         (All the records are required to be arranged and cross referenced, as indexed below and page number/folios of file/folders to be indicated against each item)
                       </p>
-
-                      <table className="w-full border-collapse text-[10.5px] border border-black">
-                        <thead>
-                          <tr className="bg-gray-150 border-b border-black text-center font-bold">
-                            <th className="p-1 text-center border-r border-black w-10">Item</th>
-                            <th className="p-1 border-r border-black text-left">Details of Records in Submission Dossier</th>
-                            <th className="p-1 text-center w-40">Status & Folios registered</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {part2.filter(f => {
-                            const match = f.id.match(/^p2_(\d+)/);
-                            if (match) {
-                              const num = parseInt(match[1], 10);
-                              return num <= 18;
-                            }
-                            return true;
-                          }).map((field) => {
-                            const actualIndex = part2.findIndex(f => f.id === field.id);
-                            return (
-                              <tr key={field.id} className="border-b border-black">
-                                <td className="p-1 border-r border-black text-center font-bold font-mono">{actualIndex + 1}</td>
-                                <td className={`p-1 border-r border-black font-medium leading-relaxed ${field.isSubField ? "pl-5" : "font-semibold"}`}>
-                                  {cleanLabelForPrint(field.label)}
-                                </td>
-                                <td className={`p-1 font-bold uppercase text-xs tracking-wider bg-gray-50/20 whitespace-pre-line ${
-                                  field.id === "p2_13_b" ? "text-left pl-3" : "text-center"
-                                }`}>
-                                  {getPrintValueForField(field)}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-
-                  {/* PAGE 3: PART-II (Items 19 to 30) & Signature Block */}
-                  <div className="print-page space-y-4">
-                    <div className="space-y-2">
-                      <h5 className="font-extrabold text-xs uppercase tracking-wider bg-gray-200 px-2 py-0.5 border border-black">
-                        PART-II DETAILS OF THE CASE RECORDS (ITEMS 19 - 30) - CONTINUED
-                      </h5>
-
-                      <table className="w-full border-collapse text-[10.5px] border border-black">
-                        <thead>
-                          <tr className="bg-gray-150 border-b border-black text-center font-bold">
-                            <th className="p-1 text-center border-r border-black w-10">Item</th>
-                            <th className="p-1 border-r border-black text-left">Details of Records in Submission Dossier</th>
-                            <th className="p-1 text-center w-40">Status & Folios registered</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {part2.filter(f => {
-                            const match = f.id.match(/^p2_(\d+)/);
-                            if (match) {
-                              const num = parseInt(match[1], 10);
-                              return num > 18;
-                            }
-                            return false;
-                          }).map((field) => {
-                            const actualIndex = part2.findIndex(f => f.id === field.id);
-                            return (
-                              <tr key={field.id} className="border-b border-black">
-                                <td className="p-1 border-r border-black text-center font-bold font-mono">{actualIndex + 1}</td>
-                                <td className={`p-1 border-r border-black font-medium leading-relaxed ${field.isSubField ? "pl-5" : "font-semibold"}`}>
-                                  {cleanLabelForPrint(field.label)}
-                                </td>
-                                <td className={`p-1 font-bold uppercase text-xs tracking-wider bg-gray-50/20 whitespace-pre-line ${
-                                  field.id === "p2_13_b" ? "text-left pl-3" : "text-center"
-                                }`}>
-                                  {getPrintValueForField(field)}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
                     </div>
 
-                    {/* Signature block and verification statement */}
-                    <div className="space-y-3 pt-2">
-                      <div className="bg-gray-100 p-2 border border-black space-y-0.5">
-                        <div className="flex items-start gap-2 text-[9px] font-bold text-gray-800">
+                    <table className="print-continuous-table w-full border-collapse border border-black">
+                      <thead>
+                        <tr className="bg-gray-100 border-b border-black text-center font-bold">
+                          <th className="p-1.5 border border-black text-center w-12" style={{ border: '1px solid black' }}>Item</th>
+                          <th className="p-1.5 border border-black text-left" style={{ border: '1px solid black' }}>Details of Records in Submission Dossier</th>
+                          <th className="p-1.5 border border-black text-center w-44" style={{ border: '1px solid black' }}>Status & Folios registered</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {part2.map((field, actualIndex) => (
+                          <tr key={field.id} className="border-b border-black">
+                            <td className="p-1 border border-black text-center font-bold font-mono text-[8.5pt]" style={{ border: '1px solid black' }}>
+                              {actualIndex + 1}
+                            </td>
+                            <td className={`p-1 border border-black font-medium leading-relaxed text-black text-[8.5pt] ${field.isSubField ? "pl-5" : "font-semibold"}`} style={{ border: '1px solid black' }}>
+                              {cleanLabelForPrint(field.label)}
+                            </td>
+                            <td className={`p-1 border border-black font-bold uppercase text-[8.5pt] tracking-wider whitespace-pre-line ${
+                              field.id === "p2_13_b" ? "text-left pl-2" : "text-center"
+                            }`} style={{ border: '1px solid black' }}>
+                              {getPrintValueForField(field)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    {/* Signature block and verification statement (Never splits across page breaks) */}
+                    <div className="print-signature-section space-y-3 pt-3">
+                      <div className="bg-gray-100 p-2.5 border border-black space-y-1">
+                        <div className="flex items-start gap-2 text-[9pt] font-bold text-gray-800">
                           <span className="font-mono">**</span>
                           <p>Folio number and folder number should be indicated.</p>
                         </div>
-                        <p className="font-extrabold text-[10px] leading-tight uppercase">
+                        <p className="font-extrabold text-[9.5pt] leading-tight uppercase text-black">
                           I have checked the information given in the check list and ensured that the disciplinary case files in original is being sent and have ensured that folio numbers mentioned in the checklist is complete in all respects.
                         </p>
                       </div>
 
-                      <div className="pt-4 grid grid-cols-2 gap-4 text-[10px]">
+                      <div className="pt-4 grid grid-cols-2 gap-4 text-[9.5pt]">
                         <div className="space-y-6">
                           <div className="space-y-1">
                             <p>Checked and Verified By: ................................................</p>

@@ -7,7 +7,7 @@ import { SF4Generator } from '../components/SF4Generator';
 import { SF11Generator } from '../components/SF11Generator';
 import { SF5Generator } from '../components/SF5Generator';
 import { SF14IIGenerator } from '../components/SF14IIGenerator';
-import { FileText, Info, X, Clock, ExternalLink, Inbox as InboxIcon, Link as LinkIcon, Briefcase, FileSpreadsheet, Layers2, ShieldCheck, Stamp, Coins, Download } from 'lucide-react';
+import { FileText, Info, X, Clock, ExternalLink, Inbox as InboxIcon, Link as LinkIcon, Briefcase, FileSpreadsheet, Layers2, ShieldCheck, Stamp, Coins, Download, Menu, PanelLeftClose, PanelLeft, LayoutGrid, ArrowLeft } from 'lucide-react';
 import Inbox from './Inbox';
 import { ClaimTaManager } from '../components/ClaimTaManager';
 import { EqFormGenerator } from '../components/EqFormGenerator';
@@ -79,10 +79,17 @@ export default function SFGeneratorPage() {
     const qParams = new URLSearchParams(location.search);
     qParams.set('tab', 'DAR_SECTION');
     qParams.set('sub', sub);
+    setIsSidebarOpen(false);
     navigate({ search: qParams.toString() }, { replace: true });
   };
 
   const [activeTab, setActiveTab] = useState<string>("");
+
+  // Slide-and-hide sidebar state: when a main tab/section is active, sidebar slides away to full screen
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
+    const qParams = new URLSearchParams(window.location.search);
+    return !qParams.get('tab');
+  });
 
   const selectSF = (sf: string) => {
     const qParams = new URLSearchParams(location.search);
@@ -98,9 +105,15 @@ export default function SFGeneratorPage() {
     if (tab === "INBOX") {
       setMainTab("DAR_SECTION");
       selectDarSubTab("INBOX");
+      setIsSidebarOpen(false);
       return;
     }
     setMainTab(tab);
+    if (tab !== "") {
+      setIsSidebarOpen(false); // Automatically slide and hide sidebar to make window full screen
+    } else {
+      setIsSidebarOpen(true);
+    }
     if (tab === "CLAIM_TA") {
       setTaShowSidebars(true);
     }
@@ -141,9 +154,11 @@ export default function SFGeneratorPage() {
       } else {
         setMainTab(tabParam);
       }
+      setIsSidebarOpen(false); // When landing on a specific section, full screen
     } else {
       setMainTab("");
       setDarSubTab("TYPES_OF_SF");
+      setIsSidebarOpen(true); // Root dashboard starts open
     }
 
     if (sfParam) {
@@ -365,20 +380,24 @@ export default function SFGeneratorPage() {
     { id: "EQ_FORM", label: "EQ Form", sub: "Emergency Quota", icon: FileText }
   ];
 
-  const isSidebarHidden =
-    (mainTab === "DAR_SECTION" && darSubTab === "TYPES_OF_SF" && activeTab !== "") ||
-    (mainTab === "PDF_STAMP" && stampActive) ||
-    (mainTab === "WORK_ALLOTMENT" && allotmentActive) ||
-    (mainTab === "CLAIM_TA" && !taShowSidebars) ||
-    (mainTab === "OFFICE_LINKS" && activeLink !== null) ||
-    (mainTab === "OFFICE_ORDERS" && activeCircular !== null);
-
   return (
-    <div className="w-full max-w-full mx-auto flex-1 flex flex-col lg:flex-row bg-gray-100 min-h-screen lg:h-[calc(100vh-4rem)] p-2 lg:p-4 gap-4 overflow-y-auto lg:overflow-hidden font-sans">
+    <div className="w-full max-w-full mx-auto flex-1 flex flex-col lg:flex-row bg-gray-100 min-h-screen lg:h-[calc(100vh-4rem)] p-2 lg:p-4 gap-4 overflow-y-auto lg:overflow-hidden font-sans relative">
+      {/* Slide-over Backdrop when in an active section */}
+      {mainTab !== "" && isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/65 backdrop-blur-sm z-40 transition-opacity duration-300 animate-fadeIn"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Premium left navigation vertical sidebar (Up to Down) layout */}
-      <div className={`w-full lg:w-80 flex-col bg-slate-900 border border-slate-800 rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_1px_rgba(255,255,255,0.08)] shrink-0 p-4 gap-4 backdrop-blur-md relative overflow-hidden z-30 ${
-        isSidebarHidden ? "hidden" : "flex"
-      }`}>
+      <div className={`${
+        mainTab === "" 
+          ? "w-full lg:w-80 flex flex-col relative z-30 shrink-0" 
+          : `fixed inset-y-0 left-0 z-50 w-80 md:w-88 max-w-[85vw] h-full flex flex-col transition-transform duration-300 ease-in-out transform ${
+              isSidebarOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
+            }`
+      } bg-slate-900 border border-slate-800 rounded-2xl md:rounded-none lg:rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.08)] p-4 gap-3.5 backdrop-blur-md overflow-hidden`}>
         {/* Decorative dynamic backdrop visuals */}
         <div className="absolute top-0 left-1/4 w-36 h-0.5 bg-gradient-to-r from-transparent via-violet-500 to-transparent blur-sm animate-pulse" />
         <div className="absolute bottom-0 right-1/4 w-44 h-[1px] bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-60" />
@@ -398,13 +417,23 @@ export default function SFGeneratorPage() {
               </span>
             </div>
           </div>
+          {mainTab !== "" && (
+            <button
+              onClick={() => setIsSidebarOpen(false)}
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-[11px] font-extrabold border border-slate-700 transition-all cursor-pointer shadow-md active:scale-95"
+              title="Slide & Hide Menu (Full Screen) / पूरा स्क्रीन करें"
+            >
+              <PanelLeftClose size={14} className="text-amber-400" />
+              <span>Hide (Full Screen)</span>
+            </button>
+          )}
         </div>
 
         {/* Console Session Indicator */}
         {msLeft !== null && (
           <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-850 shadow-inner flex items-center justify-between gap-1.5 shrink-0 z-10">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
+              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(160,185,129,0.7)]" />
               <span className="text-[10px] text-slate-400 font-black tracking-wider truncate">Security Session</span>
             </div>
             <span className="text-[11px] text-red-400 tracking-wider font-mono font-bold">
@@ -546,8 +575,61 @@ export default function SFGeneratorPage() {
         </div>
       </div>
 
-      {/* Main Canvas Area (Right Side of Sidebar on Desktop) */}
-      <div className="flex-1 flex flex-col h-full min-w-0 overflow-y-auto lg:overflow-hidden relative z-10 gap-4">
+      {/* Main Canvas Area (Right Side of Sidebar on Desktop / 100% Full Screen when section is open) */}
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-y-auto lg:overflow-hidden relative z-10 gap-3 w-full">
+        {/* Top Control Bar when in an active section (allows opening Dashboard Menu & switching sections anytime) */}
+        {mainTab !== "" && (
+          <div className="flex items-center justify-between gap-2.5 bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-xl text-white shadow-lg shrink-0 z-20">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <button
+                onClick={() => setIsSidebarOpen(true)}
+                className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 hover:from-indigo-500 hover:to-blue-500 text-white text-xs font-black px-3.5 py-1.5 rounded-lg shadow-md hover:shadow-indigo-500/25 transition-all cursor-pointer hover:scale-105 active:scale-95 uppercase tracking-wider shrink-0"
+                title="Click to open Dashboard Menu & switch section / अन्य सेक्शन या मेन्यू खोलें"
+              >
+                <Menu className="w-4 h-4 text-amber-300" />
+                <span>Dashboard Menu</span>
+                <span className="text-[9.5px] bg-white/20 px-1.5 py-0.2 rounded font-mono text-white/90">
+                  मेन्यू
+                </span>
+              </button>
+
+              {/* Active Section Breadcrumbs */}
+              <div className="flex items-center gap-2 text-xs text-slate-300 truncate font-semibold border-l border-slate-750 pl-2.5">
+                <span className="text-slate-400 font-medium text-[11px] hidden sm:inline">Active:</span>
+                <span className="text-amber-300 font-extrabold uppercase truncate">
+                  {listTabs.find(t => t.id === mainTab)?.label || mainTab}
+                </span>
+                {mainTab === "DAR_SECTION" && (
+                  <span className="text-slate-400 text-[11px] truncate hidden md:inline">
+                    › {darSubTab === "TYPES_OF_SF" ? "Types of SF" : darSubTab === "DAR_POSITION" ? "DAR Position Register" : darSubTab === "HQ_MATERIAL" ? "HQ Material" : "Inbox"}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  selectMainTab("");
+                  setIsSidebarOpen(true);
+                }}
+                className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-750 px-2.5 py-1.5 rounded-lg transition-all border border-slate-700/60 cursor-pointer"
+                title="Back to All Dashboard Sections Overview"
+              >
+                <LayoutGrid size={13} className="text-indigo-400" />
+                <span className="hidden sm:inline">All Sections</span>
+              </button>
+
+              <button
+                onClick={() => navigate("/")}
+                className="flex items-center gap-1 text-[11px] font-bold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-750 px-2.5 py-1.5 rounded-lg transition-all border border-slate-700/60 cursor-pointer"
+                title="Home Page"
+              >
+                <span>🏠 Home</span>
+              </button>
+            </div>
+          </div>
+        )}
 
       {mainTab === "" && (
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#070B14] border border-slate-800 rounded-2xl min-h-[500px]">
@@ -976,6 +1058,21 @@ export default function SFGeneratorPage() {
       )}
 
       </div>
+
+      {/* Floating Quick Action Button when sidebar is hidden in full screen */}
+      {!isSidebarOpen && mainTab !== "" && (
+        <button
+          onClick={() => setIsSidebarOpen(true)}
+          className="fixed bottom-5 left-5 z-40 flex items-center gap-2.5 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 hover:from-indigo-900 hover:to-blue-800 text-white px-4 py-2.5 rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.7),0_0_20px_rgba(99,102,241,0.35)] border-2 border-indigo-400/60 text-xs font-black uppercase tracking-wider transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md group animate-pulse"
+          title="Open Dashboard Menu / अन्य सेक्शन पर जाने के लिए मेन्यू खोलें"
+        >
+          <Menu className="w-4 h-4 text-amber-300 group-hover:rotate-90 transition-transform duration-300" />
+          <span>Dashboard Menu</span>
+          <span className="text-[10px] bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-1.5 py-0.5 rounded-md font-mono font-bold">
+            मेन्यू
+          </span>
+        </button>
+      )}
 
       {/* Info Modal */}
       {infoModalSf && (

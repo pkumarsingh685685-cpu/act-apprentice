@@ -46,6 +46,7 @@ interface DarPositionRow {
   charges: string;
   dateOfDaNip: string;
   penalty: string;
+  closeRemarks?: string;
   createdAt?: any;
 }
 
@@ -102,7 +103,8 @@ const CASE_NATURES = [
 
 const STATUS_LIST = [
   "Pending",
-  "Finalized"
+  "Finalized",
+  "Closed with Remarks"
 ];
 
 export function DarPositionManager() {
@@ -116,7 +118,7 @@ export function DarPositionManager() {
   const [showPurgeConfirm, setShowPurgeConfirm] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [summaryFilter, setSummaryFilter] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<"All" | "Pending" | "Finalized">("All");
+  const [statusFilter, setStatusFilter] = useState<"All" | "Pending" | "Finalized" | "Closed">("All");
   const [subStatusFilter, setSubStatusFilter] = useState<"All" | "SF-5" | "SF-11" | "SF-14(II)">("All");
   const [selectedDa, setSelectedDa] = useState<string | null>(null);
   const [fileInputKey, setFileInputKey] = useState(Date.now());
@@ -126,6 +128,15 @@ export function DarPositionManager() {
 
   // Pop up state for displaying truncated details fully
   const [selectedTextDetail, setSelectedTextDetail] = useState<{ title: string; content: string } | null>(null);
+
+  // Pop up modal state for DA-wise cases breakdown
+  const [daCasesModal, setDaCasesModal] = useState<{
+    isOpen: boolean;
+    daName: string;
+    daDesignation: string;
+    chargeFilter: "ALL" | "SF-5" | "SF-11" | "SF-14";
+    statusFilter: "ALL" | "Pending" | "Finalized" | "Closed";
+  } | null>(null);
 
   // Ref for the scrollable table container
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -185,6 +196,7 @@ export function DarPositionManager() {
         charges: "",
         dateOfDaNip: "",
         penalty: "",
+        closeRemarks: "",
       };
 
       const docRef = await addDoc(collection(db, "dar_positions"), {
@@ -213,7 +225,8 @@ export function DarPositionManager() {
     const initialStatus = row.presentStatus === "Ongoing" ? "Pending" : (row.presentStatus || "Pending");
     setEditForm({ 
       ...row,
-      presentStatus: initialStatus
+      presentStatus: initialStatus,
+      closeRemarks: row.closeRemarks || ""
     });
   };
 
@@ -291,6 +304,7 @@ export function DarPositionManager() {
       "Designation of DA": r.designationOfDa,
       "Nature of Case": r.natureOfCase,
       "Present Status": r.presentStatus,
+      "Close Remarks": r.closeRemarks || "",
       "Charges": r.charges,
       "Date of DA's NIP": r.dateOfDaNip,
       "Penalty": r.penalty
@@ -424,6 +438,12 @@ export function DarPositionManager() {
               aliases: ["penalty", "penaltydetails", "दंडकाविवरण", "दंड", "जुर्माना", "penalty_details"],
               indexFallback: 12,
               defaultVal: ""
+            },
+            {
+              prop: "closeRemarks",
+              aliases: ["closeremarks", "closeremark", "remarks", "remark", "टिप्पणी", "closingremarks", "close_remarks"],
+              indexFallback: 13,
+              defaultVal: ""
             }
           ];
 
@@ -527,8 +547,15 @@ export function DarPositionManager() {
 
             // Precise status parsing
             const rawStatus = getRowVal(rowItem, "presentStatus", "Pending").toLowerCase().trim();
-            let mappedStatus: "Pending" | "Finalized" = "Pending";
+            let mappedStatus: "Pending" | "Finalized" | "Closed with Remarks" = "Pending";
             if (
+              rawStatus.includes("close") ||
+              rawStatus.includes("बंद") ||
+              rawStatus.includes("drop") ||
+              rawStatus.includes("cancel")
+            ) {
+              mappedStatus = "Closed with Remarks";
+            } else if (
               rawStatus.includes("final") || 
               rawStatus.includes("fin") || 
               rawStatus.includes("done") || 
@@ -547,6 +574,7 @@ export function DarPositionManager() {
             const charges = getRowVal(rowItem, "charges", "");
             const nipDate = getRowVal(rowItem, "dateOfDaNip", "");
             const penalty = getRowVal(rowItem, "penalty", "");
+            const closeRemarks = getRowVal(rowItem, "closeRemarks", "");
 
             const newRecord: Omit<DarPositionRow, "id"> = {
               sn,
@@ -562,6 +590,7 @@ export function DarPositionManager() {
               charges,
               dateOfDaNip: nipDate,
               penalty,
+              closeRemarks,
             };
 
             // Push each to firestore
@@ -593,11 +622,20 @@ export function DarPositionManager() {
     }
   };
 
+  // Helper status checks
+  const isClosedStatus = (status?: string) => 
+    status === "Closed with Remarks" || status === "Close with Remarks";
+  const isFinalizedStatus = (status?: string) => 
+    status === "Finalized";
+  const isPendingStatus = (status?: string) => 
+    !isFinalizedStatus(status) && !isClosedStatus(status);
+
   // Counts for the summary panel
-  const sf5Pending = rows.filter(r => (r.natureOfCharge === "SF-5" || r.natureOfCharge?.startsWith("SF-5")) && (r.presentStatus === "Pending" || r.presentStatus === "Ongoing" || !r.presentStatus)).length;
-  const sf5Finalized = rows.filter(r => (r.natureOfCharge === "SF-5" || r.natureOfCharge?.startsWith("SF-5")) && r.presentStatus === "Finalized").length;
-  const sf11Pending = rows.filter(r => (r.natureOfCharge === "SF-11" || r.natureOfCharge?.startsWith("SF-11")) && (r.presentStatus === "Pending" || r.presentStatus === "Ongoing" || !r.presentStatus)).length;
-  const sf11Finalized = rows.filter(r => (r.natureOfCharge === "SF-11" || r.natureOfCharge?.startsWith("SF-11")) && r.presentStatus === "Finalized").length;
+  const sf5Pending = rows.filter(r => (r.natureOfCharge === "SF-5" || r.natureOfCharge?.startsWith("SF-5")) && isPendingStatus(r.presentStatus)).length;
+  const sf5Finalized = rows.filter(r => (r.natureOfCharge === "SF-5" || r.natureOfCharge?.startsWith("SF-5")) && isFinalizedStatus(r.presentStatus)).length;
+  const sf11Pending = rows.filter(r => (r.natureOfCharge === "SF-11" || r.natureOfCharge?.startsWith("SF-11")) && isPendingStatus(r.presentStatus)).length;
+  const sf11Finalized = rows.filter(r => (r.natureOfCharge === "SF-11" || r.natureOfCharge?.startsWith("SF-11")) && isFinalizedStatus(r.presentStatus)).length;
+  const closedTotal = rows.filter(r => isClosedStatus(r.presentStatus)).length;
 
   // Dynamic DA performance matrix calculation
   const daStats = React.useMemo(() => {
@@ -606,10 +644,20 @@ export function DarPositionManager() {
       designation: string;
       sf5Total: number;
       sf5Pending: number;
+      sf5Finalized: number;
+      sf5Closed: number;
       sf11Total: number;
       sf11Pending: number;
+      sf11Finalized: number;
+      sf11Closed: number;
       sf14Total: number;
       sf14Pending: number;
+      sf14Finalized: number;
+      sf14Closed: number;
+      totalCases: number;
+      totalPending: number;
+      totalFinalized: number;
+      totalClosed: number;
     }> = {};
 
     rows.forEach(r => {
@@ -620,7 +668,10 @@ export function DarPositionManager() {
       const isSF5 = charge === "SF-5" || charge.startsWith("SF-5");
       const isSF11 = charge === "SF-11" || charge.startsWith("SF-11");
       const isSF14 = charge === "SF-14(II)" || charge === "SF-14" || charge.startsWith("SF-14");
-      const isPending = r.presentStatus === "Pending" || r.presentStatus === "Ongoing" || !r.presentStatus;
+      
+      const isClosed = isClosedStatus(r.presentStatus);
+      const isFinalized = isFinalizedStatus(r.presentStatus);
+      const isPending = isPendingStatus(r.presentStatus);
 
       if (!statsMap[daName]) {
         statsMap[daName] = {
@@ -628,23 +679,44 @@ export function DarPositionManager() {
           designation: desig,
           sf5Total: 0,
           sf5Pending: 0,
+          sf5Finalized: 0,
+          sf5Closed: 0,
           sf11Total: 0,
           sf11Pending: 0,
+          sf11Finalized: 0,
+          sf11Closed: 0,
           sf14Total: 0,
           sf14Pending: 0,
+          sf14Finalized: 0,
+          sf14Closed: 0,
+          totalCases: 0,
+          totalPending: 0,
+          totalFinalized: 0,
+          totalClosed: 0,
         };
       }
+
+      statsMap[daName].totalCases += 1;
+      if (isPending) statsMap[daName].totalPending += 1;
+      if (isFinalized) statsMap[daName].totalFinalized += 1;
+      if (isClosed) statsMap[daName].totalClosed += 1;
 
       // Update stats
       if (isSF5) {
         statsMap[daName].sf5Total += 1;
         if (isPending) statsMap[daName].sf5Pending += 1;
+        if (isFinalized) statsMap[daName].sf5Finalized += 1;
+        if (isClosed) statsMap[daName].sf5Closed += 1;
       } else if (isSF11) {
         statsMap[daName].sf11Total += 1;
         if (isPending) statsMap[daName].sf11Pending += 1;
+        if (isFinalized) statsMap[daName].sf11Finalized += 1;
+        if (isClosed) statsMap[daName].sf11Closed += 1;
       } else if (isSF14) {
         statsMap[daName].sf14Total += 1;
         if (isPending) statsMap[daName].sf14Pending += 1;
+        if (isFinalized) statsMap[daName].sf14Finalized += 1;
+        if (isClosed) statsMap[daName].sf14Closed += 1;
       }
     });
 
@@ -657,13 +729,15 @@ export function DarPositionManager() {
     return rows.filter((r) => {
       const isSF5 = r.natureOfCharge === "SF-5" || r.natureOfCharge?.startsWith("SF-5");
       const isSF11 = r.natureOfCharge === "SF-11" || r.natureOfCharge?.startsWith("SF-11");
-      const isFinalized = r.presentStatus === "Finalized";
-      const isPendingOrOngoing = r.presentStatus === "Pending" || r.presentStatus === "Ongoing" || !r.presentStatus;
+      const isFinalized = isFinalizedStatus(r.presentStatus);
+      const isPending = isPendingStatus(r.presentStatus);
+      const isClosed = isClosedStatus(r.presentStatus);
 
-      if (summaryFilter === "sf5_pending") return isSF5 && isPendingOrOngoing;
+      if (summaryFilter === "sf5_pending") return isSF5 && isPending;
       if (summaryFilter === "sf5_finalized") return isSF5 && isFinalized;
-      if (summaryFilter === "sf11_pending") return isSF11 && isPendingOrOngoing;
+      if (summaryFilter === "sf11_pending") return isSF11 && isPending;
       if (summaryFilter === "sf11_finalized") return isSF11 && isFinalized;
+      if (summaryFilter === "closed_total") return isClosed;
       return true;
     });
   };
@@ -671,11 +745,13 @@ export function DarPositionManager() {
   const filteredRows = getSummaryFilteredRows()
     .filter((r) => {
       if (statusFilter === "All") return true;
-      const isFinalized = r.presentStatus === "Finalized";
+      const isFinalized = isFinalizedStatus(r.presentStatus);
+      const isPending = isPendingStatus(r.presentStatus);
+      const isClosed = isClosedStatus(r.presentStatus);
       
-      // Major status check (Pending vs Finalized)
-      const matchesMajor = statusFilter === "Finalized" ? isFinalized : !isFinalized;
-      if (!matchesMajor) return false;
+      if (statusFilter === "Finalized" && !isFinalized) return false;
+      if (statusFilter === "Pending" && !isPending) return false;
+      if (statusFilter === "Closed" && !isClosed) return false;
 
       // Sub-status check (All vs SF-5 vs SF-11 vs SF-14(II))
       if (subStatusFilter === "SF-5") {
@@ -803,26 +879,26 @@ export function DarPositionManager() {
       </div>
 
       {/* Dynamic Summary Cards Tab-like Dashboard */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
         {/* Card 1: SF-5 Pending */}
         <div 
           onClick={() => setSummaryFilter(summaryFilter === "sf5_pending" ? null : "sf5_pending")}
-          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
+          className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
             summaryFilter === "sf5_pending"
               ? "bg-[#7f1d1d]/45 border-[#ef4444]/80 shadow-[0_0_15px_rgba(239,68,68,0.25)] scale-[1.02]"
               : "bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/70"
           }`}
         >
           <div className="absolute top-0 right-0 p-3 opacity-15">
-            <AlertTriangle className="w-16 h-16 text-[#ef4444]" />
+            <AlertTriangle className="w-14 h-14 text-[#ef4444]" />
           </div>
           <div className="text-[11px] font-black uppercase tracking-wider text-red-400">
-            {currentLang === 'hi' ? "★ SF-5 पेंडिंग / जारी" : "★ SF-5 Pending / Ongoing"}
+            {currentLang === 'hi' ? "★ SF-5 पेंडिंग / जारी" : "★ SF-5 Pending"}
           </div>
-          <div className="text-3xl font-black text-slate-100 mt-1">
-            {sf5Pending}
+          <div className="text-2xl font-black text-slate-100 mt-1 font-mono">
+            {String(sf5Pending).padStart(2, '0')}
           </div>
-          <p className="text-[10px] text-slate-500 mt-1 font-semibold">
+          <p className="text-[9.5px] text-slate-500 mt-1 font-semibold">
             {currentLang === 'hi' ? "विवरण देखने के लिए क्लिक करें" : "Click to view details"}
           </p>
           {summaryFilter === "sf5_pending" && (
@@ -833,22 +909,22 @@ export function DarPositionManager() {
         {/* Card 2: SF-5 Finalized */}
         <div 
           onClick={() => setSummaryFilter(summaryFilter === "sf5_finalized" ? null : "sf5_finalized")}
-          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
+          className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
             summaryFilter === "sf5_finalized"
               ? "bg-[#064e3b]/45 border-[#10b981]/80 shadow-[0_0_15px_rgba(16,185,129,0.25)] scale-[1.02]"
               : "bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/70"
           }`}
         >
           <div className="absolute top-0 right-0 p-3 opacity-15">
-            <CheckCircle className="w-16 h-16 text-[#10b981]" />
+            <CheckCircle className="w-14 h-14 text-[#10b981]" />
           </div>
           <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
             {currentLang === 'hi' ? "★ SF-5 पूर्ण (Finalized)" : "★ SF-5 Finalized"}
           </div>
-          <div className="text-3xl font-black text-slate-100 mt-1">
-            {sf5Finalized}
+          <div className="text-2xl font-black text-slate-100 mt-1 font-mono">
+            {String(sf5Finalized).padStart(2, '0')}
           </div>
-          <p className="text-[10px] text-slate-500 mt-1 font-semibold">
+          <p className="text-[9.5px] text-slate-500 mt-1 font-semibold">
             {currentLang === 'hi' ? "विवरण देखने के लिए क्लिक करें" : "Click to view details"}
           </p>
           {summaryFilter === "sf5_finalized" && (
@@ -859,22 +935,22 @@ export function DarPositionManager() {
         {/* Card 3: SF-11 Pending */}
         <div 
           onClick={() => setSummaryFilter(summaryFilter === "sf11_pending" ? null : "sf11_pending")}
-          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
+          className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
             summaryFilter === "sf11_pending"
               ? "bg-[#78350f]/40 border-[#eab308]/80 shadow-[0_0_15px_rgba(234,179,8,0.25)] scale-[1.02]"
               : "bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/70"
           }`}
         >
           <div className="absolute top-0 right-0 p-3 opacity-15">
-            <AlertTriangle className="w-16 h-16 text-[#eab308]" />
+            <AlertTriangle className="w-14 h-14 text-[#eab308]" />
           </div>
           <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">
-            {currentLang === 'hi' ? "★ SF-11 पेंडिंग / जारी" : "★ SF-11 Pending / Ongoing"}
+            {currentLang === 'hi' ? "★ SF-11 पेंडिंग / जारी" : "★ SF-11 Pending"}
           </div>
-          <div className="text-3xl font-black text-slate-100 mt-1">
-            {sf11Pending}
+          <div className="text-2xl font-black text-slate-100 mt-1 font-mono">
+            {String(sf11Pending).padStart(2, '0')}
           </div>
-          <p className="text-[10px] text-slate-500 mt-1 font-semibold">
+          <p className="text-[9.5px] text-slate-500 mt-1 font-semibold">
             {currentLang === 'hi' ? "विवरण देखने के लिए क्लिक करें" : "Click to view details"}
           </p>
           {summaryFilter === "sf11_pending" && (
@@ -885,24 +961,53 @@ export function DarPositionManager() {
         {/* Card 4: SF-11 Finalized */}
         <div 
           onClick={() => setSummaryFilter(summaryFilter === "sf11_finalized" ? null : "sf11_finalized")}
-          className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
+          className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
             summaryFilter === "sf11_finalized"
               ? "bg-[#1e3a8a]/45 border-[#3b82f6]/80 shadow-[0_0_15px_rgba(59,130,246,0.25)] scale-[1.02]"
               : "bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/70"
           }`}
         >
           <div className="absolute top-0 right-0 p-3 opacity-15">
-            <CheckCircle className="w-16 h-16 text-[#3b82f6]" />
+            <CheckCircle className="w-14 h-14 text-[#3b82f6]" />
           </div>
           <div className="text-[11px] font-black uppercase tracking-wider text-blue-400">
             {currentLang === 'hi' ? "★ SF-11 पूर्ण (Finalized)" : "★ SF-11 Finalized"}
           </div>
-          <div className="text-3xl font-black text-slate-100 mt-1">
-            {sf11Finalized}
+          <div className="text-2xl font-black text-slate-100 mt-1 font-mono">
+            {String(sf11Finalized).padStart(2, '0')}
           </div>
-          <p className="text-[10px] text-slate-500 mt-1 font-semibold">
+          <p className="text-[9.5px] text-slate-500 mt-1 font-semibold">
             {currentLang === 'hi' ? "विवरण देखने के लिए क्लिक करें" : "Click to view details"}
           </p>
+          {summaryFilter === "sf11_finalized" && (
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-blue-500 animate-ping" />
+          )}
+        </div>
+
+        {/* Card 5: Closed with Remarks */}
+        <div 
+          onClick={() => setSummaryFilter(summaryFilter === "closed_total" ? null : "closed_total")}
+          className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer select-none relative overflow-hidden ${
+            summaryFilter === "closed_total"
+              ? "bg-[#581c87]/45 border-[#a855f7]/80 shadow-[0_0_15px_rgba(168,85,247,0.25)] scale-[1.02]"
+              : "bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80 hover:bg-slate-900/70"
+          }`}
+        >
+          <div className="absolute top-0 right-0 p-3 opacity-15">
+            <CheckCircle className="w-14 h-14 text-[#a855f7]" />
+          </div>
+          <div className="text-[11px] font-black uppercase tracking-wider text-purple-400">
+            {currentLang === 'hi' ? "★ बंद किए गए मामले" : "★ Closed with Remarks"}
+          </div>
+          <div className="text-2xl font-black text-slate-100 mt-1 font-mono">
+            {String(closedTotal).padStart(2, '0')}
+          </div>
+          <p className="text-[9.5px] text-slate-500 mt-1 font-semibold">
+            {currentLang === 'hi' ? "टिप्पणी सहित बंद मामले" : "Click to view closed cases"}
+          </p>
+          {summaryFilter === "closed_total" && (
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-purple-500 animate-ping" />
+          )}
         </div>
       </div>
 
@@ -915,8 +1020,8 @@ export function DarPositionManager() {
             </h3>
             <p className="text-[10px] text-slate-400 mt-0.5">
               {currentLang === 'hi'
-                ? "किस DA ने कितने SF-5/SF-11 जारी किए और कितने अभी पेंडिंग हैं (फ़िल्टर करने के लिए डीए प्रविष्टि पर क्लिक करें)"
-                : "Dynamic report of SF-5 and SF-11 issued and pending counts per Disciplinary Authority. Click to filter."}
+                ? "किसी भी संख्या (जैसे 02) पर क्लिक करके उस अधिकारी के सभी केसों की विस्तृत विंडो खोलें"
+                : "Click on any number count (e.g. 02) to immediately open the popup window showing case details."}
             </p>
           </div>
           {selectedDa && (
@@ -958,49 +1063,298 @@ export function DarPositionManager() {
                       <span className="text-xs font-black text-slate-200 block">{da.name}</span>
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest block font-mono">{da.designation}</span>
                     </div>
-                    {isSelected && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-                    )}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDaCasesModal({
+                            isOpen: true,
+                            daName: da.name,
+                            daDesignation: da.designation,
+                            chargeFilter: "ALL",
+                            statusFilter: "ALL"
+                          });
+                        }}
+                        className="text-[9.5px] px-2 py-0.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/30 font-bold transition-all flex items-center gap-1 cursor-pointer"
+                        title={currentLang === 'hi' ? `${da.name} के सभी केस विवरण विंडो में खोलें` : `View all cases for ${da.name}`}
+                      >
+                        <span>📁 {String(da.totalCases).padStart(2, '0')} {currentLang === 'hi' ? "केस" : "Cases"}</span>
+                      </button>
+                      {isSelected && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                      )}
+                    </div>
                   </div>
                   
                   <div className="grid grid-cols-3 gap-1.5 text-[10px]">
-                    <div className="bg-slate-950/30 p-1.5 rounded-lg border border-slate-900/50">
-                      <div className="font-extrabold text-[#ef4444] text-[8px] uppercase tracking-wider mb-0.5">SF-5</div>
-                      <div className="flex flex-col gap-0.5 text-slate-300 font-semibold">
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
-                          <strong className="text-slate-100">{da.sf5Total}</strong>
-                        </div>
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
-                          <strong className={da.sf5Pending > 0 ? "text-[#ef4444]" : "text-slate-400"}>{da.sf5Pending}</strong>
-                        </div>
+                    {/* SF-5 Block */}
+                    <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-900/60 hover:border-red-900/60 transition-colors">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-extrabold text-[#ef4444] text-[8.5px] uppercase tracking-wider">SF-5</span>
+                        <span className="text-[7.5px] text-slate-500">🔍 विवरण</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 text-slate-300 font-semibold text-[9.5px]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-5",
+                              statusFilter: "ALL"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के सभी SF-5 केस देखें (${da.sf5Total})` : `Click to view all ${da.sf5Total} SF-5 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
+                          <strong className="text-slate-100 group-hover/btn:text-red-400 underline decoration-dotted font-mono text-[11px] font-black">
+                            {String(da.sf5Total).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-5",
+                              statusFilter: "Pending"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के लंबित SF-5 केस देखें (${da.sf5Pending})` : `Click to view pending SF-5 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf5Pending > 0 ? "text-[#ef4444] group-hover/btn:text-red-300" : "text-slate-400"}`}>
+                            {String(da.sf5Pending).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-5",
+                              statusFilter: "Finalized"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के पूर्ण SF-5 केस देखें (${da.sf5Finalized})` : `Click to view finalized SF-5 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "पूर्ण:" : "Fin:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf5Finalized > 0 ? "text-emerald-400 group-hover/btn:text-emerald-300" : "text-slate-500"}`}>
+                            {String(da.sf5Finalized).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-5",
+                              statusFilter: "Closed"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के बंद SF-5 केस देखें (${da.sf5Closed})` : `Click to view closed SF-5 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "बंद:" : "Cls:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf5Closed > 0 ? "text-purple-400 group-hover/btn:text-purple-300" : "text-slate-500"}`}>
+                            {String(da.sf5Closed).padStart(2, '0')}
+                          </strong>
+                        </button>
                       </div>
                     </div>
-                    <div className="bg-slate-950/30 p-1.5 rounded-lg border border-slate-900/50">
-                      <div className="font-extrabold text-[#eab308] text-[8px] uppercase tracking-wider mb-0.5">SF-11</div>
-                      <div className="flex flex-col gap-0.5 text-slate-300 font-semibold">
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
-                          <strong className="text-slate-100">{da.sf11Total}</strong>
-                        </div>
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
-                          <strong className={da.sf11Pending > 0 ? "text-[#eab308]" : "text-slate-400"}>{da.sf11Pending}</strong>
-                        </div>
+
+                    {/* SF-11 Block */}
+                    <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-900/60 hover:border-amber-900/60 transition-colors">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-extrabold text-[#eab308] text-[8.5px] uppercase tracking-wider">SF-11</span>
+                        <span className="text-[7.5px] text-slate-500">🔍 विवरण</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 text-slate-300 font-semibold text-[9.5px]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-11",
+                              statusFilter: "ALL"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} द्वारा जारी सभी SF-11 केस देखें (${da.sf11Total})` : `Click to view all ${da.sf11Total} SF-11 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
+                          <strong className="text-slate-100 group-hover/btn:text-amber-400 underline decoration-dotted font-mono text-[11px] font-black">
+                            {String(da.sf11Total).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-11",
+                              statusFilter: "Pending"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के लंबित SF-11 केस देखें (${da.sf11Pending})` : `Click to view pending SF-11 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf11Pending > 0 ? "text-[#eab308] group-hover/btn:text-amber-300" : "text-slate-400"}`}>
+                            {String(da.sf11Pending).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-11",
+                              statusFilter: "Finalized"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के पूर्ण SF-11 केस देखें (${da.sf11Finalized})` : `Click to view finalized SF-11 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "पूर्ण:" : "Fin:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf11Finalized > 0 ? "text-emerald-400 group-hover/btn:text-emerald-300" : "text-slate-500"}`}>
+                            {String(da.sf11Finalized).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-11",
+                              statusFilter: "Closed"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के बंद SF-11 केस देखें (${da.sf11Closed})` : `Click to view closed SF-11 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "बंद:" : "Cls:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf11Closed > 0 ? "text-purple-400 group-hover/btn:text-purple-300" : "text-slate-500"}`}>
+                            {String(da.sf11Closed).padStart(2, '0')}
+                          </strong>
+                        </button>
                       </div>
                     </div>
-                    <div className="bg-slate-950/30 p-1.5 rounded-lg border border-slate-900/50">
-                      <div className="font-extrabold text-[#3b82f6] text-[8px] uppercase tracking-wider mb-0.5">SF-14</div>
-                      <div className="flex flex-col gap-0.5 text-slate-300 font-semibold">
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
-                          <strong className="text-slate-100">{da.sf14Total}</strong>
-                        </div>
-                        <div className="flex justify-between gap-1">
-                          <span>{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
-                          <strong className={da.sf14Pending > 0 ? "text-[#3b82f6]" : "text-slate-400"}>{da.sf14Pending}</strong>
-                        </div>
+
+                    {/* SF-14 Block */}
+                    <div className="bg-slate-950/40 p-2 rounded-lg border border-slate-900/60 hover:border-blue-900/60 transition-colors">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-extrabold text-[#3b82f6] text-[8.5px] uppercase tracking-wider">SF-14</span>
+                        <span className="text-[7.5px] text-slate-500">🔍 विवरण</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 text-slate-300 font-semibold text-[9.5px]">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-14",
+                              statusFilter: "ALL"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} द्वारा जारी सभी SF-14 केस देखें (${da.sf14Total})` : `Click to view all ${da.sf14Total} SF-14 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "कुल:" : "Tot:"}</span>
+                          <strong className="text-slate-100 group-hover/btn:text-blue-400 underline decoration-dotted font-mono text-[11px] font-black">
+                            {String(da.sf14Total).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-14",
+                              statusFilter: "Pending"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के लंबित SF-14 केस देखें (${da.sf14Pending})` : `Click to view pending SF-14 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "लंबित:" : "Pend:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf14Pending > 0 ? "text-[#3b82f6] group-hover/btn:text-blue-300" : "text-slate-400"}`}>
+                            {String(da.sf14Pending).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-14",
+                              statusFilter: "Finalized"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के पूर्ण SF-14 केस देखें (${da.sf14Finalized})` : `Click to view finalized SF-14 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "पूर्ण:" : "Fin:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf14Finalized > 0 ? "text-emerald-400 group-hover/btn:text-emerald-300" : "text-slate-500"}`}>
+                            {String(da.sf14Finalized).padStart(2, '0')}
+                          </strong>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDaCasesModal({
+                              isOpen: true,
+                              daName: da.name,
+                              daDesignation: da.designation,
+                              chargeFilter: "SF-14",
+                              statusFilter: "Closed"
+                            });
+                          }}
+                          className="flex justify-between items-center hover:bg-slate-900/80 px-1 py-0.5 rounded text-left transition-colors group/btn cursor-pointer"
+                          title={currentLang === 'hi' ? `${da.name} के बंद SF-14 केस देखें (${da.sf14Closed})` : `Click to view closed SF-14 cases for ${da.name}`}
+                        >
+                          <span className="group-hover/btn:text-white">{currentLang === 'hi' ? "बंद:" : "Cls:"}</span>
+                          <strong className={`font-mono text-[11px] font-black underline decoration-dotted ${da.sf14Closed > 0 ? "text-purple-400 group-hover/btn:text-purple-300" : "text-slate-500"}`}>
+                            {String(da.sf14Closed).padStart(2, '0')}
+                          </strong>
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1020,12 +1374,14 @@ export function DarPositionManager() {
                 ? `सक्रिय फ़िल्टर: केवल ${
                     summaryFilter === 'sf5_pending' ? 'SF-5 पेंडिंग/जारी' :
                     summaryFilter === 'sf5_finalized' ? 'SF-5 पूर्ण हुआ' :
-                    summaryFilter === 'sf11_pending' ? 'SF-11 पेंडिंग/जारी' : 'SF-11 पूर्ण हुआ'
+                    summaryFilter === 'sf11_pending' ? 'SF-11 पेंडिंग/जारी' :
+                    summaryFilter === 'sf11_finalized' ? 'SF-11 पूर्ण हुआ' : 'टिप्पणी सहित बंद (Closed with Remarks)'
                   } वाले मामले दिखाए जा रहे हैं` 
                 : `Active Filter: Showing only ${
                     summaryFilter === 'sf5_pending' ? 'SF-5 Pending/Ongoing' :
                     summaryFilter === 'sf5_finalized' ? 'SF-5 Finalized' :
-                    summaryFilter === 'sf11_pending' ? 'SF-11 Pending/Ongoing' : 'SF-11 Finalized'
+                    summaryFilter === 'sf11_pending' ? 'SF-11 Pending/Ongoing' :
+                    summaryFilter === 'sf11_finalized' ? 'SF-11 Finalized' : 'Closed with Remarks'
                   } records`}
             </span>
           </div>
@@ -1099,6 +1455,21 @@ export function DarPositionManager() {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             {currentLang === 'hi' ? "पूर्ण (FINALIZED)" : "Finalized Only"}
           </button>
+
+          <button
+            onClick={() => {
+              setStatusFilter("Closed");
+              setSubStatusFilter("All");
+            }}
+            className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 cursor-pointer select-none ${
+              statusFilter === "Closed"
+                ? "bg-purple-600 text-white shadow-[0_0_12px_rgba(168,85,247,0.3)]"
+                : "text-purple-400 hover:text-purple-300 hover:bg-purple-950/20"
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+            {currentLang === 'hi' ? "टिप्पणी सहित बंद (CLOSED)" : "Closed with Remarks"}
+          </button>
         </div>
 
         {/* Counter of cases */}
@@ -1120,11 +1491,17 @@ export function DarPositionManager() {
       {statusFilter !== "All" && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 bg-slate-950/30 border border-slate-900 rounded-2xl animate-fade-in">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${statusFilter === "Pending" ? "bg-red-500 animate-pulse" : "bg-emerald-500"} shrink-0`} />
+            <span className={`w-2 h-2 rounded-full ${
+              statusFilter === "Pending" 
+                ? "bg-red-500 animate-pulse" 
+                : statusFilter === "Finalized" 
+                ? "bg-emerald-500" 
+                : "bg-purple-500"
+            } shrink-0`} />
             <span className="text-xs font-black uppercase tracking-wide text-slate-300">
               {currentLang === 'hi'
-                ? `सक्रिय श्रेणी: ${statusFilter === 'Pending' ? 'पेंडिंग मामले' : 'पूर्ण हुए मामले'}`
-                : `Active Category: ${statusFilter === 'Pending' ? 'Pending Cases' : 'Finalized Cases'}`}
+                ? `सक्रिय श्रेणी: ${statusFilter === 'Pending' ? 'पेंडिंग मामले' : statusFilter === 'Finalized' ? 'पूर्ण हुए मामले' : 'टिप्पणी सहित बंद मामले'}`
+                : `Active Category: ${statusFilter === 'Pending' ? 'Pending Cases' : statusFilter === 'Finalized' ? 'Finalized Cases' : 'Closed with Remarks'}`}
             </span>
           </div>
 
@@ -1136,13 +1513,15 @@ export function DarPositionManager() {
                 subStatusFilter === "All"
                   ? statusFilter === "Pending"
                     ? "bg-red-950/65 border-red-500/80 text-red-200 shadow-[0_0_10px_rgba(239,68,68,0.25)]"
-                    : "bg-emerald-950/65 border-emerald-500/80 text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
+                    : statusFilter === "Finalized"
+                    ? "bg-emerald-950/65 border-emerald-500/80 text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.25)]"
+                    : "bg-purple-950/65 border-purple-500/80 text-purple-200 shadow-[0_0_10px_rgba(168,85,247,0.25)]"
                   : "bg-slate-900/40 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-900/80"
               }`}
             >
               {currentLang === 'hi' 
-                ? (statusFilter === "Pending" ? "★ सभी पेंडिंग (ALL)" : "★ सभी पूर्ण (ALL)")
-                : (statusFilter === "Pending" ? "★ All Pending" : "★ All Finalized")}
+                ? (statusFilter === "Pending" ? "★ सभी पेंडिंग (ALL)" : statusFilter === "Finalized" ? "★ सभी पूर्ण (ALL)" : "★ सभी बंद (ALL)")
+                : (statusFilter === "Pending" ? "★ All Pending" : statusFilter === "Finalized" ? "★ All Finalized" : "★ All Closed")}
             </button>
 
             {/* Sub-option 2: SF-5 in this category */}
@@ -1629,31 +2008,70 @@ export function DarPositionManager() {
                     </td>
 
                     {/* PRESENT STATUS */}
-                    <td className="py-1.5 px-1.5 text-center min-w-[90px]">
+                    <td className="py-1.5 px-1.5 text-center min-w-[120px]">
                       {isEditing ? (
-                        <select
-                          value={editForm.presentStatus || "Pending"}
-                          onChange={(e) => handleFieldChange("presentStatus", e.target.value)}
-                          className="w-full bg-slate-950 border border-indigo-500 rounded p-0.5 text-slate-100 focus:outline-none text-center font-bold text-[11px]"
-                        >
-                          {STATUS_LIST.map((opt) => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
+                        <div className="space-y-1">
+                          <select
+                            value={editForm.presentStatus || "Pending"}
+                            onChange={(e) => handleFieldChange("presentStatus", e.target.value)}
+                            className="w-full bg-slate-950 border border-indigo-500 rounded p-1 text-slate-100 focus:outline-none text-center font-bold text-[11px]"
+                          >
+                            {STATUS_LIST.map((opt) => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                          {editForm.presentStatus === "Closed with Remarks" && (
+                            <div className="text-left animate-fadeIn">
+                              <label className="text-[9px] text-purple-300 font-bold block mb-0.5">
+                                {currentLang === 'hi' ? "बंद करने की टिप्पणी (Close Remarks):" : "Close Remarks:"}
+                              </label>
+                              <textarea
+                                value={editForm.closeRemarks || ""}
+                                onChange={(e) => handleFieldChange("closeRemarks", e.target.value)}
+                                placeholder={currentLang === 'hi' ? "केस बंद करने का कारण/टिप्पणी लिखें..." : "Enter reason / close remarks..."}
+                                className="w-full bg-slate-900 border border-purple-500 rounded p-1 text-[10px] text-purple-100 placeholder-slate-500 focus:outline-none resize-none h-14"
+                                autoFocus
+                              />
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         (() => {
                           const isFinalized = row.presentStatus === "Finalized";
-                          if (!isFinalized) {
+                          const isClosed = isClosedStatus(row.presentStatus);
+                          if (isClosed) {
                             return (
-                              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#ef4444] text-white border border-red-300 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.4)] select-none">
-                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
-                                ⚠️ PENDING
+                              <div 
+                                onClick={() => {
+                                  setSelectedTextDetail({
+                                    title: currentLang === 'hi' ? "टिप्पणी सहित बंद मामला / Closed with Remarks" : "Closed with Remarks Details",
+                                    content: `कर्मचारी: ${row.name} (${row.designation || ""})\nज्ञापन सं.: ${row.memorandumNo || "-"}\nचार्ज: ${row.natureOfCharge || "-"}\n\n[बंद करने की टिप्पणी / CLOSE REMARKS]:\n${row.closeRemarks || "कोई विशेष टिप्पणी दर्ज नहीं है (No closing remarks recorded)"}`
+                                  });
+                                }}
+                                className="cursor-pointer group/closed inline-flex flex-col items-center gap-0.5 max-w-[130px] mx-auto"
+                                title="Click to view closing remarks"
+                              >
+                                <span className="inline-flex items-center justify-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-purple-950/90 border border-purple-500 text-purple-300 shadow-[0_0_8px_rgba(168,85,247,0.3)] select-none group-hover/closed:bg-purple-900 transition-all">
+                                  <span>🔒 CLOSED</span>
+                                </span>
+                                {row.closeRemarks && (
+                                  <span className="text-[8.5px] text-purple-300 font-medium truncate max-w-[120px] underline decoration-dotted mt-0.5" title={row.closeRemarks}>
+                                    {row.closeRemarks}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          } else if (isFinalized) {
+                            return (
+                              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-950/80 border border-emerald-600 text-emerald-400 select-none">
+                                ✅ FINALIZED
                               </span>
                             );
                           } else {
                             return (
-                              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-950/80 border border-emerald-600 text-emerald-400 select-none">
-                                ✅ FINALIZED
+                              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#ef4444] text-white border border-red-300 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.4)] select-none">
+                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
+                                ⚠️ PENDING
                               </span>
                             );
                           }
@@ -1877,6 +2295,320 @@ export function DarPositionManager() {
           </div>
         </div>
       )}
+
+      {/* DA SPECIFIC CASES BREAKDOWN MODAL WINDOW */}
+      {daCasesModal && daCasesModal.isOpen && (() => {
+        const modalCases = rows.filter(r => {
+          if (!daCasesModal) return false;
+          const normDaModalName = daCasesModal.daName.trim().toLowerCase();
+          const normDaModalDesig = (daCasesModal.daDesignation || "").trim().toLowerCase();
+          const rDaName = (r.nameOfDa || "").trim().toLowerCase();
+          const rDaDesig = (r.designationOfDa || "").trim().toLowerCase();
+
+          const isDaMatch = 
+            rDaName === normDaModalName || 
+            rDaDesig === normDaModalName ||
+            (normDaModalDesig && rDaDesig === normDaModalDesig);
+
+          if (!isDaMatch) return false;
+
+          // Charge filter
+          if (daCasesModal.chargeFilter !== "ALL") {
+            const charge = (r.natureOfCharge || "").trim();
+            if (daCasesModal.chargeFilter === "SF-5" && !charge.startsWith("SF-5")) return false;
+            if (daCasesModal.chargeFilter === "SF-11" && !charge.startsWith("SF-11")) return false;
+            if (daCasesModal.chargeFilter === "SF-14" && !charge.startsWith("SF-14")) return false;
+          }
+
+          // Status filter
+          if (daCasesModal.statusFilter !== "ALL") {
+            const isClosed = isClosedStatus(r.presentStatus);
+            const isFinalized = isFinalizedStatus(r.presentStatus);
+            const isPending = isPendingStatus(r.presentStatus);
+
+            if (daCasesModal.statusFilter === "Pending" && !isPending) return false;
+            if (daCasesModal.statusFilter === "Finalized" && !isFinalized) return false;
+            if (daCasesModal.statusFilter === "Closed" && !isClosed) return false;
+          }
+
+          return true;
+        });
+
+        return (
+          <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-fadeIn">
+            <div className="relative w-full max-w-5xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-indigo-500/50 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_30px_rgba(99,102,241,0.25)] flex flex-col max-h-[90vh] text-white overflow-hidden">
+              {/* Top ambient line */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-1 bg-gradient-to-r from-transparent via-indigo-500 to-transparent blur-sm" />
+
+              {/* Header */}
+              <div className="p-5 border-b border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/60">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-black text-2xl shrink-0 shadow-inner">
+                    📁
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] uppercase font-black tracking-widest text-indigo-400 bg-indigo-950/60 border border-indigo-800/80 px-2 py-0.5 rounded-full">
+                        {currentLang === 'hi' ? "अनुशासनिक प्राधिकारी (DA) केस विवरण" : "Disciplinary Authority (DA) Case Records"}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-slate-400">
+                        • {daCasesModal.daDesignation || "DA"}
+                      </span>
+                    </div>
+                    <h3 className="text-xl font-black text-white mt-0.5 flex items-center gap-2">
+                      <span>{daCasesModal.daName}</span>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 font-mono font-bold">
+                        {modalCases.length} {currentLang === 'hi' ? "केस" : "Cases"}
+                      </span>
+                    </h3>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setDaCasesModal(null)}
+                  className="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-all cursor-pointer self-end sm:self-center"
+                  title="Close Window (Esc)"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Filter Sub-bar */}
+              <div className="p-3.5 bg-slate-950/70 border-b border-slate-850 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                {/* Charge selector */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">
+                    {currentLang === 'hi' ? "चार्ज प्रकार:" : "Charge:"}
+                  </span>
+                  {(["ALL", "SF-5", "SF-11", "SF-14"] as const).map(cf => (
+                    <button
+                      key={cf}
+                      onClick={() => setDaCasesModal(prev => prev ? { ...prev, chargeFilter: cf } : null)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border ${
+                        daCasesModal.chargeFilter === cf
+                          ? cf === "SF-5"
+                            ? "bg-red-600 border-red-400 text-white shadow"
+                            : cf === "SF-11"
+                            ? "bg-amber-600 border-amber-400 text-white shadow"
+                            : "bg-indigo-600 border-indigo-400 text-white shadow"
+                          : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                      }`}
+                    >
+                      {cf === "ALL" ? (currentLang === 'hi' ? "सभी प्रकार" : "All Charges") : cf}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Status selector */}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1">
+                    {currentLang === 'hi' ? "स्थिति:" : "Status:"}
+                  </span>
+                  {(["ALL", "Pending", "Finalized", "Closed"] as const).map(sf => (
+                    <button
+                      key={sf}
+                      onClick={() => setDaCasesModal(prev => prev ? { ...prev, statusFilter: sf } : null)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer border ${
+                        daCasesModal.statusFilter === sf
+                          ? sf === "Pending"
+                            ? "bg-red-600 border-red-400 text-white shadow"
+                            : sf === "Finalized"
+                            ? "bg-emerald-600 border-emerald-400 text-white shadow"
+                            : sf === "Closed"
+                            ? "bg-purple-600 border-purple-400 text-white shadow"
+                            : "bg-indigo-600 border-indigo-400 text-white shadow"
+                          : "bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-850"
+                      }`}
+                    >
+                      {sf === "ALL" 
+                        ? (currentLang === 'hi' ? "सभी स्थिति" : "All Status") 
+                        : sf === "Closed" 
+                        ? (currentLang === 'hi' ? "🔒 बंद (Remarks)" : "🔒 Closed with Remarks") 
+                        : sf}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Scrollable Cases List */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 max-h-[calc(90vh-210px)]">
+                {modalCases.length === 0 ? (
+                  <div className="py-14 text-center">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 mb-3 text-2xl">
+                      📂
+                    </div>
+                    <h4 className="text-base font-bold text-slate-300">
+                      {currentLang === 'hi' ? "इस चयन में कोई केस नहीं मिला" : "No cases match the selected filter"}
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-1">
+                      {currentLang === 'hi' 
+                        ? "कृपया ऊपर दिए गए फ़िल्टर बदलें (जैसे 'सभी प्रकार' अथवा 'सभी स्थिति' चुनें)।" 
+                        : "Try switching to 'All Charges' or 'All Status' above to view other records for this authority."}
+                    </p>
+                  </div>
+                ) : (
+                  modalCases.map((c, idx) => {
+                    const isClosed = isClosedStatus(c.presentStatus);
+                    const isFinalized = isFinalizedStatus(c.presentStatus);
+
+                    return (
+                      <div 
+                        key={c.id || idx}
+                        className="bg-slate-950/60 p-4 rounded-2xl border border-slate-850 hover:border-slate-700 transition-all shadow-sm"
+                      >
+                        {/* Case Top Bar */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5 mb-3">
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span className="w-6 h-6 rounded-lg bg-indigo-950/80 border border-indigo-700 text-indigo-300 font-mono font-black text-xs flex items-center justify-center shrink-0">
+                              #{c.sn || (idx + 1)}
+                            </span>
+                            <span className="text-base font-extrabold text-white">
+                              {c.name}
+                            </span>
+                            <span className="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-bold border border-slate-700">
+                              {c.designation || "Staff"}
+                            </span>
+                            <span className={`text-[10px] px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider border ${
+                              c.natureOfCharge === "SF-5" || c.natureOfCharge?.startsWith("SF-5")
+                                ? "bg-red-950/80 border-red-700 text-red-300"
+                                : c.natureOfCharge === "SF-11" || c.natureOfCharge?.startsWith("SF-11")
+                                ? "bg-amber-950/80 border-amber-700 text-amber-300"
+                                : "bg-blue-950/80 border-blue-700 text-blue-300"
+                            }`}>
+                              {c.natureOfCharge || "SF"}
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 font-bold uppercase">
+                              {c.natureOfCase || "Non-Vig"}
+                            </span>
+                          </div>
+
+                          {/* Status Badge */}
+                          <div className="flex items-center gap-2 self-start sm:self-auto">
+                            {isClosed ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-purple-950/90 border border-purple-500 text-purple-300 shadow-[0_0_10px_rgba(168,85,247,0.3)]">
+                                <span>🔒 CLOSED WITH REMARKS</span>
+                              </span>
+                            ) : isFinalized ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-emerald-950/90 border border-emerald-500 text-emerald-300">
+                                <span>✅ FINALIZED</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-red-600 text-white border border-red-300 animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.4)]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping shrink-0" />
+                                <span>⚠️ PENDING</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Case Grid Details */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                          {/* Memo & Issued Date */}
+                          <div className="bg-slate-900/50 p-2.5 rounded-xl border border-slate-850">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                              {currentLang === 'hi' ? "ज्ञापन सं. एवं जारी तिथि:" : "Memorandum No & Date:"}
+                            </span>
+                            <div className="font-mono font-bold text-slate-200">
+                              {c.memorandumNo || "-"}
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              📅 {c.issuedDate || "Date not recorded"}
+                            </div>
+                          </div>
+
+                          {/* Disciplinary Authority */}
+                          <div className="bg-slate-900/50 p-2.5 rounded-xl border border-slate-850">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                              {currentLang === 'hi' ? "अनुशासनिक प्राधिकारी (DA):" : "Disciplinary Authority (DA):"}
+                            </span>
+                            <div className="font-bold text-slate-200">
+                              {c.nameOfDa || "-"}
+                            </div>
+                            <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                              {c.designationOfDa || "-"}
+                            </div>
+                          </div>
+
+                          {/* NIP & Penalty */}
+                          <div className="bg-slate-900/50 p-2.5 rounded-xl border border-slate-850">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                              {currentLang === 'hi' ? "एनआईपी तिथि व दण्ड:" : "NIP Date & Penalty:"}
+                            </span>
+                            <div className="font-semibold text-slate-200">
+                              {c.penalty ? c.penalty : <span className="text-slate-500 italic">No penalty recorded</span>}
+                            </div>
+                            {c.dateOfDaNip && (
+                              <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                                NIP: {c.dateOfDaNip}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Articles of Charges */}
+                        {c.charges && (
+                          <div className="mt-2.5 bg-slate-900/30 p-2.5 rounded-xl border border-slate-850/80 text-xs">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                              {currentLang === 'hi' ? "आरोप विवरण (Articles of Charge):" : "Articles of Charge:"}
+                            </span>
+                            <p className="text-slate-300 font-sans leading-relaxed whitespace-pre-wrap">
+                              {c.charges}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Close Remarks Callout Box */}
+                        {(isClosed || c.closeRemarks) && (
+                          <div className="mt-2.5 bg-purple-950/40 p-3 rounded-xl border border-purple-500/50 text-xs">
+                            <div className="flex items-center gap-1.5 text-purple-300 font-black text-[11px] uppercase tracking-wider mb-1">
+                              <span>🔒 {currentLang === 'hi' ? "केस बंद करने की टिप्पणी (Close Remarks):" : "Case Closing Remarks:"}</span>
+                            </div>
+                            <p className="text-purple-200 font-sans leading-relaxed font-medium whitespace-pre-wrap">
+                              {c.closeRemarks || (currentLang === 'hi' ? "कोई विशेष टिप्पणी दर्ज नहीं की गई है।" : "No detailed remarks recorded.")}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Quick Action: Edit in Register */}
+                        <div className="mt-2.5 flex justify-end">
+                          <button
+                            onClick={() => {
+                              setDaCasesModal(null);
+                              startEditingRow(c);
+                              if (tableContainerRef.current) {
+                                tableContainerRef.current.scrollIntoView({ behavior: 'smooth' });
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-200 hover:text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                          >
+                            <Edit2 size={12} />
+                            <span>{currentLang === 'hi' ? "रजिस्टर में संपादित करें (Edit in Register)" : "Edit Record in Register"}</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Modal Footer */}
+              <div className="p-4 bg-slate-900/80 border-t border-slate-800 flex items-center justify-between">
+                <span className="text-xs text-slate-400 font-medium">
+                  {currentLang === 'hi' 
+                    ? `कुल ${modalCases.length} केस प्रदर्शित हैं` 
+                    : `Displaying ${modalCases.length} case records`}
+                </span>
+                <button
+                  onClick={() => setDaCasesModal(null)}
+                  className="px-5 py-2 bg-gradient-to-b from-slate-800 to-slate-900 hover:from-slate-750 hover:to-slate-800 border border-slate-700 text-slate-200 font-black text-xs uppercase tracking-wider rounded-xl transition-all active:translate-y-[1px] cursor-pointer"
+                >
+                  {currentLang === 'hi' ? "विंडो बंद करें" : "Close Window"}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

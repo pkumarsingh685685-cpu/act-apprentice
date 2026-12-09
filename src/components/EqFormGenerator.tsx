@@ -205,13 +205,25 @@ export function EqFormGenerator({ onBack }: { onBack?: () => void } = {}) {
               </p>
             </div>
             
-            <button
-              onClick={resetForm}
-              className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-              title="Reset form"
-            >
-              <RotateCcw className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrint}
+                className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition-all cursor-pointer active:scale-95"
+                title="Print EQ Application (Single Page A4)"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print</span>
+              </button>
+              <button
+                type="button"
+                onClick={resetForm}
+                className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                title="Reset form"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <DraftIndicator
@@ -380,9 +392,70 @@ export function EqFormGenerator({ onBack }: { onBack?: () => void } = {}) {
             </div>
           </div>
 
+          {/* Section: Applicant & Recommending Officer (Optional Digital Fill) */}
+          <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/60">
+            <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5 flex items-center justify-between">
+              <span>✍️ Applicant & Recommending Officer</span>
+              <span className="text-[9px] font-semibold text-slate-400 normal-case">Optional (blank = manual sign)</span>
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Applicant Name</label>
+                <input
+                  type="text"
+                  value={formData.applicantName}
+                  onChange={(e) => setFormData({ ...formData, applicantName: e.target.value })}
+                  placeholder="Optional"
+                  className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Applicant Designation</label>
+                <input
+                  type="text"
+                  value={formData.applicantDesignation}
+                  onChange={(e) => setFormData({ ...formData, applicantDesignation: e.target.value })}
+                  placeholder="Optional"
+                  className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Rly. Officer Name</label>
+                <input
+                  type="text"
+                  value={formData.rlyOfficerName}
+                  onChange={(e) => setFormData({ ...formData, rlyOfficerName: e.target.value })}
+                  placeholder="Optional"
+                  className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Rly. Officer Designation</label>
+                <input
+                  type="text"
+                  value={formData.rlyOfficerDesignation}
+                  onChange={(e) => setFormData({ ...formData, rlyOfficerDesignation: e.target.value })}
+                  placeholder="e.g. Sr. DPO / APO"
+                  className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Rly. Officer Mobile No.</label>
+                <input
+                  type="text"
+                  value={formData.rlyOfficerMobile}
+                  onChange={(e) => setFormData({ ...formData, rlyOfficerMobile: e.target.value })}
+                  placeholder="Optional"
+                  className="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Direct Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
+              type="button"
               onClick={handleSaveToCloud}
               className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-md cursor-pointer transition-all active:translate-y-0.5 text-xs uppercase tracking-wider"
               id="saveEqToCloudBtn"
@@ -392,12 +465,13 @@ export function EqFormGenerator({ onBack }: { onBack?: () => void } = {}) {
             </button>
 
             <button
+              type="button"
               onClick={handlePrint}
               className="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow-md cursor-pointer transition-all active:translate-y-0.5 text-xs uppercase tracking-wider"
               id="printEqBtn"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Application (A4 PDF)</span>
+              <span>Print Application (1-Page A4)</span>
             </button>
           </div>
 
@@ -453,191 +527,395 @@ export function EqFormGenerator({ onBack }: { onBack?: () => void } = {}) {
 
       </div>
 
-      {/* Live A4 Print Preview (Right side) */}
-      {showPreview && (
-        <div className="flex-1 h-full bg-slate-100 p-8 overflow-y-auto flex items-start justify-center print:bg-white print:p-0">
+      {/* Live A4 Print Preview (Right side) - Always mounted in DOM so printing works even if preview is toggled off */}
+      <div className={`${showPreview ? "flex-1 h-full bg-slate-200/80 p-4 md:p-6 overflow-y-auto flex items-start justify-center" : "hidden"} print:bg-white print:p-0`}>
+        {/* Outer A4 Paper Visual Shell (screen only) */}
+        <div className="bg-white shrink-0 w-[210mm] min-h-[297mm] shadow-2xl border border-slate-300/80 p-[12mm] box-border">
+          {/* Actual Printable Inner Sheet (strictly sized to fit 1 single A4 page with zero overflow) */}
           <div
             ref={componentRef}
-            className="bg-white w-[210mm] min-h-[297mm] shadow-2xl relative box-border p-[20mm] print:shadow-none print_page flex flex-col justify-between font-serif text-black leading-normal"
             id="eq-print-section"
-            style={{ minHeight: "297mm" }}
+            className="w-full bg-white text-slate-900 font-sans relative box-border"
           >
             <RenderPrintOverlayWatermark watermark={printSettings.watermark} />
-            
-            {/* Custom Styles Injection */}
-            <style type="text/css" media="print">
-              {`
-                @page {
-                  size: A4 portrait;
-                  margin: 0.75in !important;
-                }
-                @media print {
-                  body {
-                    -webkit-print-color-adjust: exact;
-                    print-color-adjust: exact;
-                    background-color: white !important;
-                  }
-                  .print_page {
-                    padding: 0 !important;
-                    margin: 0 !important;
-                    box-shadow: none !important;
-                    width: 100% !important;
-                    max-width: 100% !important;
-                    box-sizing: border-box !important;
-                  }
-                }
-              `}
-            </style>
 
-            {/* Document Body */}
-            <div className="space-y-6">
+            {/* Scoped Single-Page Digital Print Stylesheet (overrides print-clean.css where digital accents are desired) */}
+            <style
+              dangerouslySetInnerHTML={{
+                __html: `
+                  @media print {
+                    @page {
+                      size: A4 portrait !important;
+                      margin: 10mm 12mm 10mm 12mm !important;
+                    }
+                    #print-container #eq-print-section {
+                      width: 100% !important;
+                      max-width: 100% !important;
+                      height: auto !important;
+                      min-height: 0 !important;
+                      margin: 0 !important;
+                      padding: 0 !important;
+                      background: #ffffff !important;
+                      page-break-after: avoid !important;
+                      break-after: avoid !important;
+                      page-break-inside: avoid !important;
+                      break-inside: avoid !important;
+                      -webkit-print-color-adjust: exact !important;
+                      print-color-adjust: exact !important;
+                    }
+                    #print-container #eq-print-section .eq-outer-frame {
+                      border: 1.5px solid #0f172a !important;
+                      border-radius: 6px !important;
+                      overflow: hidden !important;
+                      background-color: #ffffff !important;
+                    }
+                    #print-container #eq-print-section .eq-digital-header {
+                      background-color: #0f172a !important;
+                      color: #ffffff !important;
+                      padding: 10px 14px !important;
+                    }
+                    #print-container #eq-print-section .eq-digital-header,
+                    #print-container #eq-print-section .eq-digital-header h1,
+                    #print-container #eq-print-section .eq-digital-header h2,
+                    #print-container #eq-print-section .eq-digital-header p,
+                    #print-container #eq-print-section .eq-digital-header span,
+                    #print-container #eq-print-section .eq-digital-header div {
+                      color: #ffffff !important;
+                    }
+                    #print-container #eq-print-section .eq-header-badge {
+                      background-color: #1e293b !important;
+                      border: 1px solid #475569 !important;
+                      border-radius: 5px !important;
+                    }
+                    #print-container #eq-print-section .eq-logo-wrap {
+                      background-color: #ffffff !important;
+                      border-radius: 9999px !important;
+                    }
+                    #print-container #eq-print-section .eq-summary-strip {
+                      background-color: #f8fafc !important;
+                      border-bottom: 1.5px solid #0f172a !important;
+                    }
+                    #print-container #eq-print-section .eq-summary-label {
+                      color: #475569 !important;
+                    }
+                    #print-container #eq-print-section .eq-summary-pnr {
+                      color: #0f172a !important;
+                    }
+                    #print-container #eq-print-section .eq-section-bar {
+                      background-color: #f1f5f9 !important;
+                      border: 1px solid #0f172a !important;
+                      border-radius: 4px !important;
+                    }
+                    #print-container #eq-print-section .eq-table {
+                      width: 100% !important;
+                      border-collapse: collapse !important;
+                      border: 1.25px solid #0f172a !important;
+                    }
+                    #print-container #eq-print-section .eq-table td {
+                      border: 1px solid #334155 !important;
+                      padding: 5.5px 9px !important;
+                      font-size: 11px !important;
+                      line-height: 1.25 !important;
+                      color: #000000 !important;
+                    }
+                    #print-container #eq-print-section .eq-table td.eq-col-num {
+                      background-color: #f1f5f9 !important;
+                    }
+                    #print-container #eq-print-section .eq-table td.eq-col-label {
+                      background-color: #f8fafc !important;
+                    }
+                    #print-container #eq-print-section .eq-undertaking {
+                      background-color: #f8fafc !important;
+                      border: 1px solid #cbd5e1 !important;
+                      border-left: 4px solid #0f172a !important;
+                      border-radius: 4px !important;
+                    }
+                    #print-container #eq-print-section .eq-sig-card {
+                      border: 1px solid #94a3b8 !important;
+                      border-radius: 5px !important;
+                      background-color: #ffffff !important;
+                    }
+                    #print-container #eq-print-section .eq-footer-bar {
+                      background-color: #f8fafc !important;
+                      border-top: 1px solid #cbd5e1 !important;
+                    }
+                  }
+                `,
+              }}
+            />
+
+            {/* Main Single-Page Digital Requisition Frame */}
+            <div className="eq-outer-frame preserve-border border-[1.5px] border-slate-900 rounded-md overflow-hidden bg-white relative z-10">
               
-              {/* Header block with Logo */}
-              <div className="flex flex-col items-center justify-center text-center space-y-3">
-                {railwayLogoUrl ? (
-                  <img
-                    src={railwayLogoUrl}
-                    alt="Railway Logo"
-                    className="w-14 h-14 object-contain mix-blend-multiply"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full border border-double border-black flex items-center justify-center text-[8px] font-bold">
-                    RLY LOGO
+              {/* 1. Digital Top Header Banner */}
+              <div className="eq-digital-header preserve-bg bg-slate-900 text-white px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="eq-logo-wrap preserve-bg w-12 h-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0 border border-slate-300">
+                    {railwayLogoUrl ? (
+                      <img
+                        src={railwayLogoUrl}
+                        alt="Railway Logo"
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <span className="text-[8px] font-black text-slate-900">NFR</span>
+                    )}
                   </div>
-                )}
+                  <div className="min-w-0">
+                    <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-300 leading-none mb-1">
+                      Indian Railways • Katihar Division
+                    </div>
+                    <h1 className="text-[15px] font-black uppercase tracking-wider text-white leading-tight">
+                      NORTHEAST FRONTIER RAILWAY
+                    </h1>
+                    <h2 className="text-[11px] font-bold tracking-wide text-amber-300 uppercase mt-0.5">
+                      Application for Emergency Quota (EQ)
+                    </h2>
+                  </div>
+                </div>
+
+                {/* Right Digital Diary & Form Reference Box */}
+                <div className="eq-header-badge preserve-bg preserve-border bg-slate-800 border border-slate-600 rounded px-3 py-1.5 text-right shrink-0">
+                  <div className="text-[8px] font-bold uppercase tracking-widest text-slate-300">
+                    Digital EQ Docket
+                  </div>
+                  <div className="text-[11px] font-extrabold font-mono text-white mt-0.5">
+                    Diary No.:{" "}
+                    <span className="underline decoration-dotted underline-offset-2">
+                      {formData.diaryNo || "______"}
+                    </span>
+                    /{formData.diaryYear || "2026"}
+                  </div>
+                  <div className="text-[8.5px] font-mono text-slate-300 mt-0.5">
+                    Date: {new Date().toLocaleDateString("en-GB").replace(/\//g, ".")}
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Digital E-Ticket Quick Summary Strip */}
+              <div className="eq-summary-strip preserve-bg bg-slate-50 border-b-[1.5px] border-slate-900 grid grid-cols-4 divide-x divide-slate-300">
+                <div className="px-3 py-2">
+                  <div className="eq-summary-label text-[8px] font-extrabold uppercase tracking-wider text-slate-500">
+                    PNR Number
+                  </div>
+                  <div className="eq-summary-pnr text-[13px] font-black font-mono tracking-widest text-slate-950 mt-0.5">
+                    {formData.pnrNo || "—"}
+                  </div>
+                </div>
+                <div className="px-3 py-2">
+                  <div className="eq-summary-label text-[8px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Train No. &amp; Route
+                  </div>
+                  <div className="text-[12px] font-black font-mono text-slate-900 mt-0.5 truncate">
+                    {formData.trainNo || "—"} {formData.fromTo ? `(${formData.fromTo})` : ""}
+                  </div>
+                </div>
+                <div className="px-3 py-2">
+                  <div className="eq-summary-label text-[8px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Date of Journey
+                  </div>
+                  <div className="text-[12px] font-black font-mono text-slate-900 mt-0.5">
+                    {formatJourneyDate(formData.dateOfJourney)}
+                  </div>
+                </div>
+                <div className="px-3 py-2">
+                  <div className="eq-summary-label text-[8px] font-extrabold uppercase tracking-wider text-slate-500">
+                    Class / Berths
+                  </div>
+                  <div className="text-[12px] font-black font-mono text-slate-900 mt-0.5 uppercase">
+                    {formData.classCode || "—"} • {formData.noOfBerths || "—"} Berth(s)
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Main Body Padding */}
+              <div className="p-4 space-y-3">
                 
-                <div className="space-y-1">
-                  <h1 className="text-[17px] font-extrabold uppercase tracking-wide border-b-2 border-black border-double inline-block pb-0.5">
-                    NORTHEAST FRONTIER RAILWAY
-                  </h1>
-                  <br />
-                  <h2 className="text-[14px] font-extrabold tracking-wide border-b-2 border-black border-double inline-block pt-1 pb-0.5">
-                    (Application for Emergency Quota)
-                  </h2>
+                {/* Section Header Bar */}
+                <div className="eq-section-bar preserve-bg preserve-border flex items-center justify-between bg-slate-100 border border-slate-900 rounded px-3 py-1">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-900">
+                    Particulars of Passenger
+                  </span>
+                  <span className="text-[9px] font-bold font-mono uppercase tracking-wider text-slate-600">
+                    Official Fields 12 – 22
+                  </span>
+                </div>
+
+                {/* Official 11-Row Particulars Table (Compact & Crisp for 1-Page Fit) */}
+                <table className="eq-table w-full border-collapse border border-slate-900 text-[11.5px]">
+                  <tbody>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center w-11 bg-slate-100">12.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold w-[44%] bg-slate-50">PNR No:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-black font-mono tracking-widest text-[12.5px] text-slate-950 select-all">
+                        {formData.pnrNo || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">13.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Train No:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold font-mono text-slate-950">
+                        {formData.trainNo || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">14.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Date of Journey:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold font-mono text-slate-950">
+                        {formatJourneyDate(formData.dateOfJourney)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">15.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">From / To:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold uppercase text-slate-950">
+                        {formData.fromTo || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">16.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Boarding at:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold uppercase text-slate-950">
+                        {formData.boardingAt || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">17.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Class:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold uppercase font-mono text-slate-950">
+                        {formData.classCode || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">18.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">No. of berths:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold font-mono text-slate-950">
+                        {formData.noOfBerths || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">19.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Name of head of the passenger:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-black uppercase text-slate-950">
+                        {formData.headPassengerName || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">20.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Address of head of the passenger:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-bold text-[11px] text-slate-950">
+                        {formData.headPassengerAddress || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">21.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Phone / Mobile No. of any one of Passenger:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold font-mono tracking-wider text-slate-950">
+                        {formData.passengerPhone || ""}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="eq-col-num preserve-bg border border-slate-700 py-1.5 px-2 font-bold font-mono text-center bg-slate-100">22.</td>
+                      <td className="eq-col-label preserve-bg border border-slate-700 py-1.5 px-2.5 font-bold bg-slate-50">Purpose of Journey:</td>
+                      <td className="border border-slate-700 py-1.5 px-3 font-extrabold text-slate-950">
+                        {formData.purposeOfJourney || ""}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                {/* 4. Digital Undertaking Declaration Box */}
+                <div className="eq-undertaking preserve-bg preserve-border bg-slate-50 border border-slate-300 border-l-4 border-l-slate-900 rounded px-3.5 py-2.5">
+                  <div className="text-[9px] font-black uppercase tracking-widest text-slate-600 mb-0.5">
+                    Undertaking / Declaration
+                  </div>
+                  <p className="text-[11px] text-justify font-semibold leading-snug text-slate-900">
+                    I hereby undertake full responsibility of passenger&apos;s credentials and also undertake that I am fully aware of the entitlement regarding allotment of accommodation from emergency quota.
+                  </p>
+                </div>
+
+                {/* 5. Side-by-Side Digital Authorization & Signature Cards (Fits cleanly on Page 1) */}
+                <div className="grid grid-cols-2 gap-3.5 pt-1">
+                  
+                  {/* Left: Recommended by Railway Officer */}
+                  <div className="eq-sig-card preserve-border border border-slate-400 rounded p-3 flex flex-col justify-between min-h-[125px] bg-white">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
+                      Recommended by Railway Officer
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 py-1 min-h-[48px]">
+                      <RenderPrintOverlaySeal
+                        seal={printSettings.seal}
+                        customSealText={printSettings.customSealText}
+                        sealImageData={printSettings.sealImageData}
+                      />
+                      <RenderPrintOverlaySignature
+                        signature={printSettings.signature}
+                        sigCursiveText={printSettings.sigCursiveText}
+                        sigImageData={printSettings.sigImageData}
+                        defaultName={formData.rlyOfficerName}
+                        scale={printSettings.sigScale}
+                        xOffset={printSettings.sigXOffset}
+                        yOffset={printSettings.sigYOffset}
+                      />
+                    </div>
+
+                    <div className="text-center border-t border-dashed border-slate-700 pt-1.5">
+                      <div className="text-[10.5px] font-extrabold text-slate-950">
+                        (Signature of the Rly. Officer)
+                      </div>
+                      {formData.rlyOfficerName || formData.rlyOfficerDesignation || formData.rlyOfficerMobile ? (
+                        <div className="text-[9.5px] font-bold text-slate-800 leading-tight mt-0.5">
+                          {formData.rlyOfficerName && <div>{formData.rlyOfficerName}</div>}
+                          {formData.rlyOfficerDesignation && <div>{formData.rlyOfficerDesignation}</div>}
+                          {formData.rlyOfficerMobile && <div className="font-mono">Mob: {formData.rlyOfficerMobile}</div>}
+                        </div>
+                      ) : (
+                        <div className="text-[9.5px] font-semibold text-slate-600">
+                          (with Name, Designation and Mobile No.)
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Signature of Applicant */}
+                  <div className="eq-sig-card preserve-border border border-slate-400 rounded p-3 flex flex-col justify-between min-h-[125px] bg-white">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-1">
+                      Applicant Verification
+                    </div>
+
+                    <div className="min-h-[48px]" />
+
+                    <div className="text-center border-t border-dashed border-slate-700 pt-1.5">
+                      <div className="text-[10.5px] font-extrabold text-slate-950">
+                        (Signature of the Applicant)
+                      </div>
+                      {formData.applicantName || formData.applicantDesignation ? (
+                        <div className="text-[9.5px] font-bold text-slate-800 leading-tight mt-0.5">
+                          {formData.applicantName && <div>{formData.applicantName}</div>}
+                          {formData.applicantDesignation && <div>{formData.applicantDesignation}</div>}
+                        </div>
+                      ) : (
+                        <div className="text-[9.5px] font-semibold text-slate-600">
+                          (With Designation)
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                 </div>
               </div>
 
-              {/* Diary Row */}
-              <div className="flex justify-between items-center text-sm font-bold pt-2">
-                <div>
-                  Diary No. <span className="border-b border-black px-4 inline-block font-bold">{formData.diaryNo || "        "}</span> /{formData.diaryYear || "2026"}
-                </div>
-                <div></div>
+              {/* 6. Crisp Digital Document Footer */}
+              <div className="eq-footer-bar preserve-bg bg-slate-50 border-t border-slate-300 px-4 py-1.5 flex items-center justify-between text-[8.5px] font-mono text-slate-600">
+                <span>DIGITAL EQ REQUISITION • N. F. RAILWAY</span>
+                <span>PNR: {formData.pnrNo || "N/A"} • PAGE 1 OF 1</span>
               </div>
-
-              {/* Particulars Title */}
-              <div className="text-sm font-extrabold underline uppercase tracking-wide">
-                Particulars of Passenger:-
-              </div>
-
-              {/* The Particulars Table */}
-              <table className="w-full border-collapse border border-black text-xs font-serif leading-loose">
-                <tbody>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center w-12">12.</td>
-                    <td className="border-r border-black p-2.5 font-bold w-52">PNR No:</td>
-                    <td className="p-2.5 font-extrabold tracking-wider text-sm select-all">{formData.pnrNo || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">13.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Train No:</td>
-                    <td className="p-2.5 font-extrabold">{formData.trainNo || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">14.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Date of Journey:</td>
-                    <td className="p-2.5 font-extrabold">{formatJourneyDate(formData.dateOfJourney)}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">15.</td>
-                    <td className="border-r border-black p-2.5 font-bold">From/To:</td>
-                    <td className="p-2.5 font-extrabold">{formData.fromTo || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">16.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Boarding at:</td>
-                    <td className="p-2.5 font-extrabold">{formData.boardingAt || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">17.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Class:</td>
-                    <td className="p-2.5 font-extrabold uppercase">{formData.classCode || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">18.</td>
-                    <td className="border-r border-black p-2.5 font-bold">No. of berths:</td>
-                    <td className="p-2.5 font-extrabold">{formData.noOfBerths || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">19.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Name of head of the passenger:</td>
-                    <td className="p-2.5 font-extrabold uppercase">{formData.headPassengerName || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">20.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Address of head of the passenger:</td>
-                    <td className="p-2.5 font-extrabold text-[11px]">{formData.headPassengerAddress || ""}</td>
-                  </tr>
-                  <tr className="border-b border-black">
-                    <td className="border-r border-black p-2.5 font-bold text-center">21.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Phone/Mobile No.of any one of Passenger:</td>
-                    <td className="p-2.5 font-extrabold tracking-wider">{formData.passengerPhone || ""}</td>
-                  </tr>
-                  <tr>
-                    <td className="border-r border-black p-2.5 font-bold text-center">22.</td>
-                    <td className="border-r border-black p-2.5 font-bold">Purpose of Journey:</td>
-                    <td className="p-2.5 font-extrabold">{formData.purposeOfJourney || ""}</td>
-                  </tr>
-                </tbody>
-              </table>
-
-              {/* Declaration Undertaking */}
-              <p className="text-xs text-justify font-semibold leading-relaxed pt-3">
-                I hereby undertake full responsibility of passenger's credentials and also undertake that I am fully aware of the entitlement regarding allotment of accommodation from emergency quota.
-              </p>
 
             </div>
-
-            {/* Signature Blocks at the bottom of the page */}
-            <div className="space-y-12 pt-8">
-              
-              {/* Applicant Signature Section */}
-              <div className="flex justify-end pt-4">
-                <div className="text-center w-[250px] font-serif text-xs">
-                  <div className="mb-1.5 font-bold tracking-widest text-black">
-                    ..................................................
-                  </div>
-                  <div className="font-bold text-black">(Signature of the applicant)</div>
-                  <div className="text-slate-800 font-bold">
-                    (With Designation)
-                  </div>
-                </div>
-              </div>
-
-              {/* Recommended by Officer section */}
-              <div className="flex justify-between items-end pt-12">
-                
-                <div className="space-y-1 font-bold text-xs">
-                  <div>Recommended by Railway officer:-</div>
-                </div>
-
-                <div className="text-center w-[280px] font-serif text-xs">
-                  <div className="mb-2 font-bold tracking-widest text-black">
-                    _____________________________
-                  </div>
-                  <div className="font-bold text-black leading-relaxed">(Signature of the Rly.Officer)</div>
-                  <div className="text-slate-800 font-bold leading-relaxed text-[10.5px]">
-                    (with Name, Designation and Mobile No.)
-                  </div>
-                </div>
-
-              </div>
-
-            </div>
-
           </div>
         </div>
-      )}
+      </div>
 
     </div>
   );

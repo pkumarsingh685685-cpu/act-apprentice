@@ -1,0 +1,186 @@
+/**
+ * print-clean.css
+ * Dedicated Print Stylesheet for Official Railway TA (Travelling Allowance) Documents
+ * 
+ * Strips backgrounds, gradients, shadows, decorative borders, and extra styling
+ * to guarantee clean, professional, high-contrast black & white page output.
+ */
+
+@media print {
+  /* 1. Page Geometry & Canvas Reset */
+  @page {
+    margin: 10mm 12mm 10mm 12mm !important;
+    size: auto;
+  }
+
+  html,
+  body,
+  body.printing-mode {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-scheme: light !important;
+  }
+
+  /* 2. Isolated Print Container Sanitization */
+  #print-container {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  #print-container > div,
+  #print-container .printable-content,
+  #print-container .print_page,
+  #print-container .print-page {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* 3. Strip Decorative Backgrounds, Shading & Gradients */
+  #print-container *:not(.preserve-bg) {
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Strip colored/tinted badge backgrounds and card backgrounds in print output */
+  #print-container div,
+  #print-container section,
+  #print-container article,
+  #print-container p,
+  #print-container span {
+    background-color: transparent !important;
+  }
+
+  /* 4. Table & Form Grid Clean-up */
+  #print-container table {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-collapse: collapse !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    page-break-inside: auto;
+  }
+
+  #print-container tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #print-container th,
+  #print-container td {
+    background: transparent !important;
+    background-color: transparent !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Keep essential structural borders clean, crisp, and high-contrast while stripping decorative outlines */
+  #print-container table,
+  #print-container th,
+  #print-container td {
+    border-color: #000000 !important;
+  }
+
+  /* 5. Strip Unwanted Decorative Borders, Focus Rings, and Rounded Corners */
+  #print-container *:not(table):not(th):not(td):not(.preserve-border) {
+    border-radius: 0 !important;
+  }
+
+  /* Remove outer decorative borders or halos */
+  #print-container .rounded-xl,
+  #print-container .rounded-2xl,
+  #print-container .rounded-lg,
+  #print-container .shadow-sm,
+  #print-container .shadow-md,
+  #print-container .shadow-lg,
+  #print-container .ring-1,
+  #print-container .ring-2,
+  #print-container .ring-offset-2 {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  /* 6. Clean Text Contrast for Official Railway TA Document */
+  #print-container,
+  #print-container p,
+  #print-container span,
+  #print-container div,
+  #print-container th,
+  #print-container td,
+  #print-container strong,
+  #print-container b,
+  #print-container h1,
+  #print-container h2,
+  #print-container h3,
+  #print-container h4 {
+    color: #000000 !important;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 7. Hide Elements Marked Not For Print */
+  .no-print,
+  .print-hidden,
+  .print\:hidden,
+  button,
+  nav,
+  aside,
+  [data-no-print="true"] {
+    display: none !important;
+  }
+
+  /* 8. Signature & Certification Blocks Preservation */
+  #print-container .printable-signatures-block,
+  #print-container .ta-signature-box {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: transparent !important;
+  }
+}
+
+/* Screen utility classes for previewing or forcing clean styles */
+.print-clean-canvas {
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+
+.print-clean-border {
+  border-color: #000000 !important;
+  border-radius: 0 !important;
+}
+
+.print-clean-nobg {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}

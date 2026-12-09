@@ -2330,7 +2330,6 @@ export function ClaimTaManager({ showSidebars, onToggleSidebars, onBackToDashboa
           <div className={`relative -translate-y-[24px] text-right font-bold leading-tight text-slate-800 space-y-0.5 whitespace-nowrap ${fh('text-[10pt]', 'text-[8.5pt]')}`}>
             <div className="font-semibold text-slate-900">जी. ए. 31 एस आर सी/जी 1677</div>
             <div className="font-semibold">G. A. 31 S.R.C. / G. 1677</div>
-            <div className={`text-slate-700 font-mono font-bold tracking-tight ${fh('text-[8.5pt]', 'text-[7.2pt]')}`}>NFR-PERS-CLERICAL-TA-V3</div>
           </div>
         </div>
 
@@ -3001,9 +3000,6 @@ export function ClaimTaManager({ showSidebars, onToggleSidebars, onBackToDashboa
         {/* Headquarter absence certification section (Spans full page width, matching PNG) */}
         <div className={`border-t border-b border-black py-1 mt-1 text-justify font-serif leading-tight ${fh('text-[8.5pt]', 'text-[7.2pt]')}`}>
           <p>
-            I hereby certify that Shri/Smt/Kumari <span className="font-bold underline px-1 text-indigo-950">{employeeName || "______________________________"}</span> was absent on duty from his/her headquarters station during the period charged for in the bill on Railway business and that the officer performed the journey by Rail/Sea/Air/Road and was allowed/not allowed free Pass of locomotion at the expense of Government local fund of Indian State.
-          </p>
-          <p className="mt-1 border-t border-dotted border-gray-300 pt-1">
             मैं प्रमाणित करता हूँ कि श्री/श्रीमती/कुमारी <span className="font-bold underline px-1 text-indigo-950">{employeeName || "______________________________"}</span> अपने मुख्यालय स्टेशन से रेलवे व्यवसाय पर ड्यूटी से अनुपस्थित थे और उन्होंने रेल/समुद्र/हवा/सड़क द्वारा यात्रा की।
           </p>
         </div>
@@ -3070,23 +3066,6 @@ export function ClaimTaManager({ showSidebars, onToggleSidebars, onBackToDashboa
                 </div>
               </div>
             )}
-          </div>
-        )}
-
-        {/* Dynamic System Timestamp & System Generated Circular Stamp Metadata */}
-        {storeConfig.enablePrintMetadata !== "false" && (
-          <div className={`mt-4 pt-2 border-t border-dashed border-gray-400 flex justify-end items-center font-mono text-gray-500 px-1 py-1 ${fh('text-[8.5pt]', 'text-[7.2pt]')}`}>
-            <div className={`text-right flex flex-col items-end leading-tight ${fh('text-[8.5pt]', 'text-[7.2pt]')}`}>
-              <span>Dynamic Auth Code: NFR-PERS-TA-{empNo || 'DRAFT'}-{Date.now().toString().slice(-6)}</span>
-              <span className={`text-slate-850 font-bold mt-0.5 font-mono ${fh('text-[8.5pt]', 'text-[7.2pt]')}`}>
-                Time: {new Date().toLocaleTimeString('en-IN', {
-                  hour12: true,
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit'
-                })}
-              </span>
-            </div>
           </div>
         )}
       </>

@@ -836,477 +836,538 @@ export function SF5Generator({ onBack }: { onBack?: () => void } = {}) {
             }
             @media print { 
               @page {
-                size: A4;
-                margin: 0.75in !important;
+                size: A4 portrait;
+                margin: 12mm 15mm 12mm 15mm !important;
               }
-              .page-break { page-break-after: always; display: block; break-after: page; } 
+              .page-break { 
+                page-break-after: always !important; 
+                break-after: page !important; 
+              } 
               .print-page { 
-                min-height: 270mm; 
+                min-height: 0 !important; 
+                height: auto !important;
                 padding: 0 !important;
-                margin: 0 auto !important;
+                margin: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 box-sizing: border-box !important;
                 box-shadow: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+              }
+              .print-page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+              }
+              .page-number-footer {
+                position: static !important;
+                margin-top: auto !important;
+                padding-top: 15px !important;
+                padding-bottom: 5px !important;
+                width: 100% !important;
+                text-align: center !important;
+                font-weight: bold !important;
+                font-size: 10pt !important;
               }
               body { -webkit-print-color-adjust: exact; }
             }
           `}</style>
           
-          {/* Page 1: Memorandum (Part 1) */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="text-right font-bold mt-4 mb-2 underline">STANDARD FORM NO. 5</div>
-            <div className="text-center font-bold mb-4 uppercase">
-              STANDARD FORM OF CHARGE SHEET
-            </div>
-            <div className="text-center font-bold mb-6">
-              [RULE 9 OF THE RAILWAY SERVANTS (DISCIPLINE AND APPEAL) RULES, 1968]
-            </div>
+          {/* Page 1: Memorandum (Part 1 - Paras 1 to 3) */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="text-right font-bold mt-2 mb-2 underline">STANDARD FORM NO. 5</div>
+              <div className="text-center font-bold mb-3 uppercase">
+                STANDARD FORM OF CHARGE SHEET
+              </div>
+              <div className="text-center font-bold mb-5">
+                [RULE 9 OF THE RAILWAY SERVANTS (DISCIPLINE AND APPEAL) RULES, 1968]
+              </div>
 
-            <div className="text-right font-bold mb-4">
-              Office of the
-              <br />
-              {formData.placeOfIssue}
-            </div>
+              <div className="text-right font-bold mb-4">
+                Office of the
+                <br />
+                {formData.placeOfIssue}
+              </div>
 
-            <div className="flex justify-between font-bold mb-4">
-              <span>No. {formData.fileNo}</span>
-              <span>Date: {formattedDate}</span>
-            </div>
+              <div className="flex justify-between font-bold mb-4">
+                <span>No. {formData.fileNo}</span>
+                <span>Date: {formattedDate}</span>
+              </div>
 
-            <div className="text-center font-bold text-lg uppercase mb-6 tracking-wide">
-              MEMORANDUM
-            </div>
+              <div className="text-center font-bold text-lg uppercase mb-5 tracking-wide">
+                MEMORANDUM
+              </div>
 
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">1.</span>
-              <div className="flex-1" dangerouslySetInnerHTML={{ __html: processedProposesInquiry }} />
-            </div>
+              <div className="flex text-justify leading-relaxed mb-5">
+                <span className="w-8 shrink-0 font-bold">1.</span>
+                <div className="flex-1" dangerouslySetInnerHTML={{ __html: processedProposesInquiry }} />
+              </div>
 
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">2.</span>
-              <div className="flex-1">
-                <strong>{empString}</strong>, is hereby informed that if he so desires, he can inspect and take extract from the documents mentioned in the enclosed list of documents (Annexure III) at any time during office hour within ten days of receipt of this Memorandum.
+              <div className="flex text-justify leading-relaxed mb-5">
+                <span className="w-8 shrink-0 font-bold">2.</span>
+                <div className="flex-1">
+                  <strong>{empString}</strong>, is hereby informed that if he so desires, he can inspect and take extract from the documents mentioned in the enclosed list of documents (Annexure III) at any time during office hour within ten days of receipt of this Memorandum.
+                </div>
+              </div>
+
+              <div className="flex text-justify leading-relaxed mb-4">
+                <span className="w-8 shrink-0 font-bold">3.</span>
+                <div className="flex-1">
+                  <strong>{empString}</strong> is further informed that he may, if so desires, take the assistance of any other Railway servant/a representative of a Railway Trade Union (who satisfies the requirements of rule 9 (13) of the Railway Servants (Discipline and Appeal) Rules, 1968 and Note I and or /Note 2 there under as the case may be) for inspecting the documents and assisting him in presenting his case before the Inquiring Authority in the event of an oral inquiry being held. For this purpose, he should nominate one or more persons in order of preference. Before nominating the assisting railway servant (s) or Railway Trade Union Representative (s), <strong>{empString}</strong> should obtain an undertaking from the nominee (s) that he (they) is (are) willing to assist him during the disciplinary proceedings. The undertaking should also contain the particulars of other cases (s) if any, in which the nominee (s) had already undertaken to assist and the undertaking should be furnished to the undersigned along with the nomination.
+                </div>
               </div>
             </div>
 
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">3.</span>
-              <div className="flex-1">
-                <strong>{empString}</strong> is further informed that he may, if so desires, take the assistance of any other Railway servant/a representative of a Railway Trade Union (who satisfies the requirements of rule 9 (13) of the Railway Servants (Discipline and Appeal) Rules, 1968 and Note I and or /Note 2 there under as the case may be) for inspecting the documents and assisting him in presenting his case before the Inquiring Authority in the event of an oral inquiry being held. For this purpose, he should nominate one or more persons in order of preference. Before nominating the assisting railway servant (s) or Railway Trade Union Representative (s), <strong>{empString}</strong> should obtain an undertaking from the nominee (s) that he (they) is (are) willing to assist him during the disciplinary proceedings. The undertaking should also contain the particulars of other cases (s) if any, in which the nominee (s) had already undertaken to assist and the undertaking should be furnished to the undersigned along with the nomination.
-              </div>
-            </div>
-
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">4.</span>
-              <div className="flex-1">
-                <div dangerouslySetInnerHTML={{ __html: processedDirectedSubmit }} />
-                {directedSubmit === "The said Railway servant is hereby directed to submit to the undersigned a written statement of his defense within ten days of the receipt of this memorandum." && (
-                  <>
-                    <div className="flex mt-2">
-                      <span className="w-8 shrink-0 text-right pr-2">a)</span>
-                      <span className="flex-1">to state whether he wishes to be heard in person, and </span>
-                    </div>
-                    <div className="flex mt-1">
-                      <span className="w-8 shrink-0 text-right pr-2">b)</span>
-                      <span className="flex-1">to furnish the names and addresses of the witnesses, if any, whom he wishes to call in support of her defence.</span>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 1 of 7</div>
           </div>
 
-          {/* Page 2: Memorandum (Part 2) & Signature and Copies */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">5.</span>
-              <div className="flex-1">
-                <strong>{empString}</strong>, is informed that an inquiry will be held only in respect of those articles of charge as are not admitted. He should, therefore, specifically admit or deny each article of charge.
+          {/* Page 2: Memorandum (Part 2 - Paras 4 to 7) */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="flex text-justify leading-relaxed mb-5">
+                <span className="w-8 shrink-0 font-bold">4.</span>
+                <div className="flex-1">
+                  <div dangerouslySetInnerHTML={{ __html: processedDirectedSubmit }} />
+                  {directedSubmit === "The said Railway servant is hereby directed to submit to the undersigned a written statement of his defense within ten days of the receipt of this memorandum." && (
+                    <>
+                      <div className="flex mt-2">
+                        <span className="w-8 shrink-0 text-right pr-2">a)</span>
+                        <span className="flex-1">to state whether he wishes to be heard in person, and </span>
+                      </div>
+                      <div className="flex mt-1">
+                        <span className="w-8 shrink-0 text-right pr-2">b)</span>
+                        <span className="flex-1">to furnish the names and addresses of the witnesses, if any, whom he wishes to call in support of her defence.</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex text-justify leading-relaxed mb-5">
+                <span className="w-8 shrink-0 font-bold">5.</span>
+                <div className="flex-1">
+                  <strong>{empString}</strong>, is informed that an inquiry will be held only in respect of those articles of charge as are not admitted. He should, therefore, specifically admit or deny each article of charge.
+                </div>
+              </div>
+
+              <div className="flex text-justify leading-relaxed mb-5">
+                <span className="w-8 shrink-0 font-bold">6.</span>
+                <div className="flex-1">
+                  <strong>{empString}</strong>, is further informed that if he does not submit his written statement of defence within the period specified in para 4 or does not appear in person before the inquiring authority or otherwise fails or refuses to comply with the provisions of Rule 9 of the Railway Servants (Discipline and Appeal) Rules, 1968 or the orders/directions issued in pursuance of the said rule, the inquiring authority may hold the inquiry ex- parte.
+                </div>
+              </div>
+
+              <div className="flex text-justify leading-relaxed mb-4">
+                <span className="w-8 shrink-0 font-bold">7.</span>
+                <div className="flex-1">
+                  The attention of <strong>{empString}</strong>, is invited to Rule 20 of the Railway Services (Conduct) Rules, 1966 under which no railway servant shall bring or attempt to bring any political or other influence to bear upon any superior authority to further his interests in respect matters pertaining to his service under the Government. If any representation is received on his behalf from another person in respect of any matter dealt within these proceedings, it will be presumed that <strong>{empString}</strong> is aware of such a representation and that it has been made at his instance and action will be taken against him for violation of Rule 20 of the Railway Services (Conduct) Rules, 1966.
+                </div>
               </div>
             </div>
 
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">6.</span>
-              <div className="flex-1">
-                <strong>{empString}</strong>, is further informed that if he does not submit his written statement of defence within the period specified in para 4 or does not appear in person before the inquiring authority or otherwise fails or refuses to comply with the provisions of Rule 9 of the Railway Servants (Discipline and Appeal) Rules, 1968 or the orders/directions issued in pursuance of the said rule, the inquiring authority may hold the inquiry ex- parte.
-              </div>
-            </div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 2 of 7</div>
+          </div>
 
-            <div className="flex text-justify leading-relaxed mb-6">
-              <span className="w-8 shrink-0">7.</span>
-              <div className="flex-1">
-                The attention of <strong>{empString}</strong>, is invited to Rule 20 of the Railway Services (Conduct) Rules, 1966 under which no railway servant shall bring or attempt to bring any political or other influence to bear upon any superior authority to further his interests in respect matters pertaining to his service under the Government. If any representation is received on his behalf from another person in respect of any matter dealt within these proceedings, it will be presumed that <strong>{empString}</strong> is aware of such a representation and that it has been made at his instance and action will be taken against him for violation of Rule 20 of the Railway Services (Conduct) Rules, 1966.
-              </div>
-            </div>
-            
-            <div className="flex text-justify leading-relaxed mb-12">
-              <span className="w-8 shrink-0">8.</span>
-              <div className="flex-1">
-                The receipt of this Memorandum may be acknowledged.
-              </div>
-            </div>
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px] relative">
-                <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySignature 
-                    signature={printSettings.signature} 
-                    sigCursiveText={printSettings.sigCursiveText} 
-                    sigImageData={printSettings.sigImageData} 
-                    defaultName={formData.signatureName} 
-                    scale={printSettings.sigScale}
-                    xOffset={printSettings.sigXOffset}
-                    yOffset={printSettings.sigYOffset}
-                  />
+          {/* Page 3: Memorandum (Part 3 - Para 8, Signatures & Copies) */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="flex text-justify leading-relaxed mb-4">
+                <span className="w-8 shrink-0 font-bold">8.</span>
+                <div className="flex-1">
+                  The receipt of this Memorandum may be acknowledged.
                 </div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
-                </div>
+              </div>
 
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+              <div className="mt-4 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
-                </div>
-              </div>
-            </div>
-            
-            <div>
-              <div className="mb-0">Encls: ANNEXURE-I, II, III, IV and RUD's</div>
-              <div className="mb-0">To,</div>
-              <div className="pl-6 mb-8 relative text-left whitespace-pre-wrap leading-relaxed">
-                <span className="font-bold">{formData.salutation || '__________'} {formData.employeeName}{formData.designation && `, ${formData.designation}`}</span>,<br/>
-                {formData.empNo && <span>(EMP No: {formData.empNo})</span>}{formData.empNo && <br/>}
-                Under {formData.workingUnder}, {formData.railway}
-              </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
 
-              <div className="font-bold mb-1 mt-8">Copy to:</div>
-              <div className="leading-tight pl-6">
-                  {formData.additionalCopies.map((copy, idx) => (
-                     <div key={idx} className="flex">
-                        <span className="w-8 shrink-0">{idx + 1}.</span>
-                        <span className="flex-1 font-bold">{copy}</span>
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
                      </div>
-                  ))}
-              </div>
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px] relative">
-                <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySignature 
-                    signature={printSettings.signature} 
-                    sigCursiveText={printSettings.sigCursiveText} 
-                    sigImageData={printSettings.sigImageData} 
-                    defaultName={formData.signatureName} 
-                    scale={printSettings.sigScale}
-                    xOffset={printSettings.sigXOffset}
-                    yOffset={printSettings.sigYOffset}
-                  />
-                </div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
+              </div>
+              
+              <div className="mt-4">
+                <div className="mb-1 font-bold">Encls: ANNEXURE-I, II, III, IV and RUD's</div>
+                <div className="mb-1 font-bold">To,</div>
+                <div className="pl-6 mb-4 relative text-left whitespace-pre-wrap leading-relaxed">
+                  <span className="font-bold">{formData.salutation || '__________'} {formData.employeeName}{formData.designation && `, ${formData.designation}`}</span>,<br/>
+                  {formData.empNo && <span>(EMP No: {formData.empNo})</span>}{formData.empNo && <br/>}
+                  Under {formData.workingUnder}, {formData.railway}
                 </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
+
+                <div className="font-bold mb-1 mt-4">Copy to:</div>
+                <div className="leading-tight pl-6">
+                    {formData.additionalCopies.map((copy, idx) => (
+                       <div key={idx} className="flex">
+                          <span className="w-8 shrink-0">{idx + 1}.</span>
+                          <span className="flex-1 font-bold">{copy}</span>
+                       </div>
+                    ))}
+                </div>
+              </div>
+
+              <div className="mt-6 mb-2 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
+                  </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
+                     </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-0 right-0 text-center font-bold text-sm">Page 2 of 6</div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 3 of 7</div>
           </div>
 
-          {/* Page 3: Annexure I */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="text-right font-bold mt-4 mb-8 underline tracking-wide">
-              ANNEXURE-I
-            </div>
-            <div className="text-justify font-bold uppercase mb-8 leading-relaxed underline">
-              STATEMENT OF ARTICLE(s) OF CHARGE OF MISCONDUCT FRAMED AGAINST {empString.toUpperCase()}
-            </div>
-            
-            <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line mb-6">
-              {formData.annexureIArticles.map((article, index) => (
-                <div key={index} className="mb-4">
-                  <div className="font-bold mb-2">ARTICLE OF CHARGE – {index + 1}</div>
-                  <div>{article}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line">
-              {formData.annexureIFooter}
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px]">
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+          {/* Page 4: Annexure I */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="text-right font-bold mt-2 mb-6 underline tracking-wide">
+                ANNEXURE-I
+              </div>
+              <div className="text-justify font-bold uppercase mb-6 leading-relaxed underline">
+                STATEMENT OF ARTICLE(s) OF CHARGE OF MISCONDUCT FRAMED AGAINST {empString.toUpperCase()}
+              </div>
+              
+              <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line mb-6">
+                {formData.annexureIArticles.map((article, index) => (
+                  <div key={index} className="mb-4">
+                    <div className="font-bold mb-2">ARTICLE OF CHARGE – {index + 1}</div>
+                    <div>{article}</div>
                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
+                ))}
+              </div>
+
+              <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line">
+                {formData.annexureIFooter}
+              </div>
+
+              <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
+                  </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
+                     </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-0 right-0 text-center font-bold text-sm">Page 3 of 6</div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 4 of 7</div>
           </div>
 
-          {/* Page 4: Annexure II */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="text-right font-bold mt-4 mb-8 underline tracking-wide">
-              ANNEXURE-II
-            </div>
-            <div className="text-justify font-bold uppercase mb-8 leading-relaxed underline">
-              STATEMENT OF IMPUTATION OF MIS-CONDUCT OR MIS-BEHAVIOUR IN SUPPORT OF ARTICLE(s) OF CHARGE FRAMED AGAINST {empString.toUpperCase()}
-            </div>
-            
-            <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line mb-6">
-              {formData.annexureII}
-            </div>
+          {/* Page 5: Annexure II */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="text-right font-bold mt-2 mb-6 underline tracking-wide">
+                ANNEXURE-II
+              </div>
+              <div className="text-justify font-bold uppercase mb-6 leading-relaxed underline">
+                STATEMENT OF IMPUTATION OF MIS-CONDUCT OR MIS-BEHAVIOUR IN SUPPORT OF ARTICLE(s) OF CHARGE FRAMED AGAINST {empString.toUpperCase()}
+              </div>
+              
+              <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line mb-6">
+                {formData.annexureII}
+              </div>
 
-            <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line">
-              {formData.annexureIFooter}
-            </div>
+              <div className="text-justify leading-relaxed whitespace-pre-wrap whitespace-pre-line">
+                {formData.annexureIFooter}
+              </div>
 
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px] relative">
-                <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySignature 
-                    signature={printSettings.signature} 
-                    sigCursiveText={printSettings.sigCursiveText} 
-                    sigImageData={printSettings.sigImageData} 
-                    defaultName={formData.signatureName} 
-                    scale={printSettings.sigScale}
-                    xOffset={printSettings.sigXOffset}
-                    yOffset={printSettings.sigYOffset}
-                  />
-                </div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+              <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
+                     </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-0 right-0 text-center font-bold text-sm">Page 4 of 6</div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 5 of 7</div>
           </div>
 
-          {/* Page 5: Annexure III */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="text-right font-bold mt-4 mb-8 underline tracking-wide">
-              ANNEXURE-III
-            </div>
-            <div className="text-justify font-bold uppercase mb-8 leading-relaxed underline">
-              LIST OF DOCUMENTS BY WHICH ARTICLE OF CHARGE FRAMED AGAINST {empString.toUpperCase()} ARE PROPOSED TO BE SUSTAINED
-            </div>
-            
-            <div className="mt-8">
-              <table className="w-full border-collapse border border-black text-left font-['Cambria',_'Times_New_Roman',_serif] text-[13pt]">
-                <thead>
-                  <tr>
-                    <th className="border border-black px-3 py-1 w-12 text-center font-bold leading-tight">SN.</th>
-                    <th className="border border-black px-3 py-1 w-28 text-center font-bold leading-tight">RUD No.</th>
-                    <th className="border border-black px-3 py-1 text-center font-bold leading-tight">Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {formData.annexureIII.map((doc, idx) => {
-                    let rudNo = "";
-                    let desc = doc;
-                    const match = doc.match(/^\[(.*?)\]\s*(.*)$/);
-                    if (match) {
-                      rudNo = `[${match[1]}]`;
-                      desc = match[2];
-                    }
-                    return (
-                      <tr key={idx}>
-                        <td className="border border-black px-3 py-1 text-center font-normal">{idx + 1}</td>
-                        <td className="border border-black px-3 py-1 font-bold text-center">{rudNo}</td>
-                        <td className="border border-black px-3 py-1 font-normal">{desc}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+          {/* Page 6: Annexure III */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="text-right font-bold mt-2 mb-6 underline tracking-wide">
+                ANNEXURE-III
+              </div>
+              <div className="text-justify font-bold uppercase mb-6 leading-relaxed underline">
+                LIST OF DOCUMENTS BY WHICH ARTICLE OF CHARGE FRAMED AGAINST {empString.toUpperCase()} ARE PROPOSED TO BE SUSTAINED
+              </div>
+              
+              <div className="mt-6">
+                <table className="w-full border-collapse border border-black text-left font-['Cambria',_'Times_New_Roman',_serif] text-[13pt]">
+                  <thead>
+                    <tr>
+                      <th className="border border-black px-3 py-1 w-12 text-center font-bold leading-tight">SN.</th>
+                      <th className="border border-black px-3 py-1 w-28 text-center font-bold leading-tight">RUD No.</th>
+                      <th className="border border-black px-3 py-1 text-center font-bold leading-tight">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.annexureIII.map((doc, idx) => {
+                      let rudNo = "";
+                      let desc = doc;
+                      const match = doc.match(/^\[(.*?)\]\s*(.*)$/);
+                      if (match) {
+                        rudNo = `[${match[1]}]`;
+                        desc = match[2];
+                      }
+                      return (
+                        <tr key={idx}>
+                          <td className="border border-black px-3 py-1 text-center font-normal">{idx + 1}</td>
+                          <td className="border border-black px-3 py-1 font-bold text-center">{rudNo}</td>
+                          <td className="border border-black px-3 py-1 font-normal">{desc}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px] relative">
-                <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySignature 
-                    signature={printSettings.signature} 
-                    sigCursiveText={printSettings.sigCursiveText} 
-                    sigImageData={printSettings.sigImageData} 
-                    defaultName={formData.signatureName} 
-                    scale={printSettings.sigScale}
-                    xOffset={printSettings.sigXOffset}
-                    yOffset={printSettings.sigYOffset}
-                  />
-                </div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+              <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
+                     </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-0 right-0 text-center font-bold text-sm">Page 5 of 6</div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 6 of 7</div>
           </div>
 
-          {/* Page 6: Annexure IV */}
-          <div className="w-[210mm] min-h-[297mm] p-[25mm] bg-white print-page page-break relative" style={{ boxSizing: "border-box" }}>
-            <div className="text-right font-bold mt-4 mb-8 underline tracking-wide">
-              ANNEXURE-IV
-            </div>
-            <div className="text-justify font-bold uppercase mb-8 leading-relaxed underline">
-              LIST OF WITNESSES, BY WHICH THE ARTICLE OF CHARGE FRAMED AGAINST {empString.toUpperCase()} ARE PROPOSED TO BE SUSTAINED
-            </div>
-            
-            <div className="text-left leading-relaxed space-y-1 pl-16 mt-16 font-bold">
-              {formData.annexureIV.map((wit, idx) => (
-                <div key={idx} className="flex">
-                   <span className="w-8 shrink-0">{idx + 1}.</span>
-                   <span className="flex-1">{wit}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
-              <div className="text-left w-[380px] relative">
-                <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySignature 
-                    signature={printSettings.signature} 
-                    sigCursiveText={printSettings.sigCursiveText} 
-                    sigImageData={printSettings.sigImageData} 
-                    defaultName={formData.signatureName} 
-                    scale={printSettings.sigScale}
-                    xOffset={printSettings.sigXOffset}
-                    yOffset={printSettings.sigYOffset}
-                  />
-                </div>
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
-                  <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
-                </div>
-                <div className="flex items-start gap-1 mt-1 mb-1">
-                  <span className="w-16 font-bold">Name –</span> 
-                  <div className="text-center flex-1 font-bold">
-                    {formData.signatureName ? `(${formData.signatureName})` : ''}
+          {/* Page 7: Annexure IV */}
+          <div className="w-[210mm] min-h-[297mm] p-[20mm] bg-white print-page page-break relative flex flex-col justify-between" style={{ boxSizing: "border-box" }}>
+            <div className="flex-1">
+              <div className="text-right font-bold mt-2 mb-6 underline tracking-wide">
+                ANNEXURE-IV
+              </div>
+              <div className="text-justify font-bold uppercase mb-6 leading-relaxed underline">
+                LIST OF WITNESSES, BY WHICH THE ARTICLE OF CHARGE FRAMED AGAINST {empString.toUpperCase()} ARE PROPOSED TO BE SUSTAINED
+              </div>
+              
+              <div className="text-left leading-relaxed space-y-1 pl-16 mt-8 font-bold">
+                {formData.annexureIV.map((wit, idx) => (
+                  <div key={idx} className="flex">
+                     <span className="w-8 shrink-0">{idx + 1}.</span>
+                     <span className="flex-1">{wit}</span>
                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold break-words">
-                     {formData.authorityDesignation ? formData.authorityDesignation : ''}
-                   </div>
-                </div>
-                <div className="flex items-start gap-1">
-                   <span className="w-16"></span>
-                   <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
-                     (Designation of the Disciplinary Authority)
-                   </div>
+                ))}
+              </div>
+
+              <div className="mt-8 mb-4 flex justify-end font-['Times_New_Roman',_serif]">
+                <div className="text-left w-[380px] relative">
+                  <div className="absolute -top-10 left-12 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySignature 
+                      signature={printSettings.signature} 
+                      sigCursiveText={printSettings.sigCursiveText} 
+                      sigImageData={printSettings.sigImageData} 
+                      defaultName={formData.signatureName} 
+                      scale={printSettings.sigScale}
+                      xOffset={printSettings.sigXOffset}
+                      yOffset={printSettings.sigYOffset}
+                    />
+                  </div>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none select-none z-10">
+                    <RenderPrintOverlaySeal seal={printSettings.seal} customSealText={printSettings.customSealText} sealImageData={printSettings.sealImageData} />
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <span className="font-bold">Signature</span><span className="tracking-[2px] font-bold">................................</span>
+                  </div>
+                  <div className="flex items-start gap-1 mt-1 mb-1">
+                    <span className="w-16 font-bold">Name –</span> 
+                    <div className="text-center flex-1 font-bold">
+                      {formData.signatureName ? `(${formData.signatureName})` : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold break-words">
+                       {formData.authorityDesignation ? formData.authorityDesignation : ''}
+                     </div>
+                  </div>
+                  <div className="flex items-start gap-1">
+                     <span className="w-16"></span>
+                     <div className="text-center flex-1 font-bold text-[13pt] whitespace-nowrap">
+                       (Designation of the Disciplinary Authority)
+                     </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-6 left-0 right-0 text-center font-bold text-sm">Page 6 of 6</div>
+            <div className="page-number-footer text-center font-bold text-sm mt-auto pt-4">Page 7 of 7</div>
           </div>
 
         </div>

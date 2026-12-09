@@ -61,6 +61,7 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
   const [makerHasBorder, setMakerHasBorder] = useState(false);
   const [makerBorderThickness, setMakerBorderThickness] = useState(2);
   const [makerTilt, setMakerTilt] = useState(-1);
+  const [makerLineGap, setMakerLineGap] = useState(2);
   const [makerGrunge, setMakerGrunge] = useState(true);
   
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -553,34 +554,43 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
       ctx.translate(-centerX, -centerY);
     }
 
-    // Optional border
+    // Compact active lines layout (vertically centered with tight rubber-stamp spacing)
+    const activeLines = [
+      { text: (makerHindiDesig || "").trim(), font: "bold 23px 'Mukta', 'Inter', system-ui, sans-serif", lineHeight: 24 },
+      { text: (makerEngDesig || "").trim(), font: "600 17px 'Inter', system-ui, sans-serif", lineHeight: 19 },
+      { text: (makerHindiOrg || "").trim(), font: "500 17px 'Mukta', 'Inter', system-ui, sans-serif", lineHeight: 20 },
+      { text: (makerEngOrg || "").trim(), font: "bold 15px 'Inter', sans-serif", lineHeight: 17 },
+    ].filter((line) => line.text.length > 0);
+
+    const totalTextHeight = activeLines.reduce(
+      (sum, line, idx) => sum + line.lineHeight + (idx > 0 ? makerLineGap : 0),
+      0
+    );
+
+    // Optional border tightly framing the text block
     if (makerHasBorder) {
+      const borderPadY = 12;
+      const boxTop = Math.max(8, centerY - totalTextHeight / 2 - borderPadY);
+      const boxHeight = Math.min(canvas.height - 16, Math.max(40, totalTextHeight + borderPadY * 2));
       ctx.lineWidth = makerBorderThickness;
-      ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+      ctx.strokeRect(10, boxTop, canvas.width - 20, boxHeight);
       if (makerBorderThickness > 1.5) {
         ctx.lineWidth = 1;
-        ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+        ctx.strokeRect(15, boxTop + 5, canvas.width - 30, Math.max(20, boxHeight - 10));
       }
     }
 
-    // Text details (Horizontal Centering)
+    // Text details (Horizontal & Vertical Centering)
     ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-    // Line 1: Devenagari Designation (e.g. वरिष्ठ मंडल कार्मिक अधिकारी)
-    ctx.font = "bold 23px 'Mukta', 'Inter', system-ui, sans-serif";
-    ctx.fillText(makerHindiDesig || "", centerX, 46);
-
-    // Line 2: English Designation (e.g. Senior Divisional Personnel Officer)
-    ctx.font = "600 17px 'Inter', system-ui, sans-serif";
-    ctx.fillText(makerEngDesig || "", centerX, 80);
-
-    // Line 3: Devenagari Office (e.g. पू० सी० रेल, कटिहार)
-    ctx.font = "500 17px 'Mukta', 'Inter', system-ui, sans-serif";
-    ctx.fillText(makerHindiOrg || "", centerX, 114);
-
-    // Line 4: English Office (e.g. N. F. Railway, Katihar)
-    ctx.font = "bold 15px 'Inter', sans-serif";
-    ctx.fillText(makerEngOrg || "", centerX, 146);
+    let cursorY = centerY - totalTextHeight / 2;
+    for (const line of activeLines) {
+      const lineCenterY = cursorY + line.lineHeight / 2;
+      ctx.font = line.font;
+      ctx.fillText(line.text, centerX, lineCenterY);
+      cursorY += line.lineHeight + makerLineGap;
+    }
 
     ctx.restore();
 
@@ -637,6 +647,7 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
     makerHasBorder,
     makerBorderThickness,
     makerTilt,
+    makerLineGap,
     makerGrunge
   ]);
 
@@ -1100,11 +1111,24 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
           posY = (manualY / 100) * (pHeight - height);
         }
 
+        // Preserve natural aspect ratio (object-contain) inside the box so text spacing never stretches vertically
+        const imgAspect = embeddedImage.width / Math.max(1, embeddedImage.height);
+        const boxAspect = width / Math.max(1, height);
+        let drawWidth = width;
+        let drawHeight = height;
+        if (imgAspect > boxAspect) {
+          drawHeight = width / imgAspect;
+        } else {
+          drawWidth = height * imgAspect;
+        }
+        const drawX = posX + (width - drawWidth) / 2;
+        const drawY = posY + (height - drawHeight) / 2;
+
         page.drawImage(embeddedImage, {
-          x: posX,
-          y: posY,
-          width: width,
-          height: height,
+          x: drawX,
+          y: drawY,
+          width: drawWidth,
+          height: drawHeight,
           rotate: degrees(stampRotation),
           opacity: stampOpacity / 100
         });
@@ -1356,12 +1380,12 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
                     <canvas
                       ref={previewCanvasRef}
                       width={440}
-                      height={180}
+                      height={150}
                       className="w-full max-w-[280px] bg-white border border-gray-100 rounded shadow-sm object-contain"
                     />
                   </div>
                   <span className="text-[9px] text-slate-400 italic">
-                    Resolution: 440×180px PNG (Alpha Embedded)
+                    Resolution: 440×150px PNG (Alpha Embedded)
                   </span>
                 </div>
 
@@ -1578,6 +1602,23 @@ export function OfficePdfStamper({ onActiveStateChange }: OfficePdfStamperProps 
                         </div>
                       </div>
                     )}
+
+                    {/* Line spacing slider */}
+                    <div className="pt-1 border-t border-slate-100">
+                      <div className="flex justify-between items-center text-[9px] font-bold text-slate-600 mb-1">
+                        <span>Text Line Gap (लिखावट के बीच की दूरी):</span>
+                        <span className="font-mono text-indigo-600">{makerLineGap}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="-2"
+                        max="12"
+                        value={makerLineGap}
+                        step="1"
+                        onChange={(e) => setMakerLineGap(Number(e.target.value))}
+                        className="w-full accent-indigo-600 h-1 bg-gray-200 rounded-lg cursor-pointer"
+                      />
+                    </div>
 
                     {/* Slanted tilt slider */}
                     <div className="pt-1 border-t border-slate-100">
