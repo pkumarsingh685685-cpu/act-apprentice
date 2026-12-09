@@ -258,12 +258,16 @@ export function Header({
         {isHome && (
           <div className="absolute left-0 bottom-0 right-0 h-[46px] overflow-hidden flex items-end">
              {/* Stations in Background */}
-             <div className="absolute top-[8px] left-[15%] flex items-end z-0 opacity-90">
+             <div className="absolute top-[8px] left-[15%] flex items-end z-0 opacity-100">
                 {/* Station structure transparent silhouette */}
-                <div className="w-[100px] sm:w-[140px] h-[24px] bg-transparent relative flex flex-col justify-end pb-1">
-                   {/* Board with focus light */}
-                   <div className="absolute top-0 left-2 right-2 h-[14px] bg-red-600 rounded-sm flex items-center justify-center text-[7px] sm:text-[9px] text-white font-bold tracking-widest whitespace-nowrap px-1 shadow-[0_0_10px_2px_rgba(255,255,255,0.5)] z-10">
-                      KATIHAR JN
+                <div className="w-[104px] sm:w-[144px] h-[24px] bg-transparent relative flex flex-col justify-end pb-1">
+                   {/* Top LED focus light dots */}
+                   <div className="absolute -top-[3px] left-5 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_3px_rgba(254,240,138,1)] z-20 animate-pulse"></div>
+                   <div className="absolute -top-[3px] right-5 w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_3px_rgba(254,240,138,1)] z-20 animate-pulse"></div>
+                   {/* Illuminated Golden LED Station Board */}
+                   <div className="absolute top-0 left-2 right-2 h-[15px] bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border border-amber-500 rounded-sm flex items-center justify-center text-[7px] sm:text-[9px] text-[#0b1b4d] font-black tracking-widest whitespace-nowrap px-1 overflow-hidden katihar-station-glow z-10">
+                      <span className="pointer-events-none absolute inset-y-0 w-7 bg-gradient-to-r from-transparent via-white/90 to-transparent katihar-shine-sweep"></span>
+                      <span className="relative z-10 drop-shadow-[0_0_4px_rgba(255,255,255,0.95)]">KATIHAR JN</span>
                    </div>
                    {/* Pillars dark */}
                    <div className="absolute bottom-0 left-4 w-[2px] h-[14px] bg-[#111]"></div>
